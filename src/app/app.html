@@ -1,0 +1,483 @@
+<main class="app-shell">
+  <header class="topbar">
+    <button class="brand" type="button" (click)="goHome()" aria-label="Go to Party Night home">
+      <span class="brand-mark">PN</span
+      ><span><strong>PARTY NIGHT</strong><small>games for the group</small></span>
+    </button>
+    <div class="top-actions">
+      @if (mode() !== 'home') {
+        <button class="text-button" type="button" (click)="goHome()">Home</button>
+      }
+      <button
+        class="theme-toggle"
+        type="button"
+        (click)="toggleTheme()"
+        [attr.aria-label]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+      >
+        <span aria-hidden="true">{{ theme() === 'dark' ? '☼' : '◐' }}</span
+        ><span>{{ theme() === 'dark' ? 'Light' : 'Dark' }}</span>
+      </button>
+    </div>
+  </header>
+
+  @if (mode() === 'home') {
+    <button class="points-button" type="button" (click)="toggleScores()">{{ showScores() ? 'Hide points table' : 'View points table' }} <span aria-hidden="true">{{ showScores() ? '−' : '+' }}</span></button>
+    @if (showScores()) {
+      <section class="scoreboard home-scoreboard"><div class="panel-heading"><div><p class="panel-index">ALL GAMES</p><h2>Points table</h2></div><strong class="leader-label">{{ leader()?.name }} leads</strong></div>@for (player of players(); track player.id) { <div class="score-row"><span>{{ player.name }}</span><strong>{{ scoreFor(player.id) }} pts</strong></div> }<div class="score-actions"><button class="danger-link" type="button" (click)="clearPoints()">Clear points</button></div></section>
+    }
+  }
+
+  @if (mode() === 'home') {
+    <section class="home-view page-enter">
+      <div class="intro-copy">
+        <p class="eyebrow">THE TABLE IS YOURS</p>
+        <h1>Make a little<br /><em>mischief.</em></h1>
+        <p class="lead">
+          Two quick party games built for one phone, a loud room, and the friend who is definitely
+          bluffing.
+        </p>
+      </div>
+      <div class="game-grid">
+        <button class="game-card primary-card" type="button" (click)="openMode('imposter')">
+          <span class="card-kicker">01 / MAIN EVENT</span
+          ><span class="game-icon" aria-hidden="true">◉</span>
+          <h2>Imposter</h2>
+          <p>Everyone knows the word. One person doesn't. Find the fake.</p>
+          <span class="card-link">Set up a round <b aria-hidden="true">→</b></span></button
+        ><button class="game-card secondary-card" type="button" (click)="openMode('dumsharads')">
+          <span class="card-kicker">02 / ACT IT OUT</span
+          ><span class="game-icon" aria-hidden="true">✦</span>
+          <h2>Dumsharads</h2>
+          <p>Pick a title, keep quiet, and let your acting do the talking.</p>
+          <span class="card-link">Choose a category <b aria-hidden="true">→</b></span>
+        </button>
+      </div>
+      <p class="home-note">
+        <span class="status-dot"></span> Local play · Pass the phone · No account needed
+      </p>
+    </section>
+  }
+
+  @if (mode() === 'imposter') {
+    <section class="game-view page-enter">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">IMPOSTER / {{ phase() === 'setup' ? 'SETUP' : 'ROUND IN PLAY' }}</p>
+          <h1>Who can keep<br /><em>a straight face?</em></h1>
+        </div>
+        <span class="round-badge">LOCAL ROUND</span>
+      </div>
+      <section class="scoreboard persistent-scoreboard" [class.scoreboard-hidden]="!showScores()">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-index">IMPOSTER SCOREBOARD</p>
+            <h2>Table standings</h2>
+          </div>
+          <strong class="leader-label">{{ leader()?.name }} leads</strong>
+        </div>
+        @for (player of players(); track player.id) {
+          <div class="score-row">
+            <span>{{ player.name }}</span
+            ><strong>{{ scoreFor(player.id) }} pts</strong>
+          </div>
+        }
+        <div class="score-actions"><button class="danger-link" type="button" (click)="toggleScores()">{{ showScores() ? 'Hide points' : 'View points' }}</button><button class="danger-link" type="button" (click)="clearPoints()">Clear points</button></div>
+      </section>
+      @if (phase() === 'setup') {
+        <div class="setup-layout">
+          <div class="setup-main">
+            <section class="panel players-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="panel-index">01</p>
+                  <h2>Build your table</h2>
+                </div>
+                <span class="counter">{{ players().length }} players</span>
+              </div>
+              <div class="stepper-row">
+                <span>Number of players</span>
+                <div class="stepper">
+                  <button
+                    type="button"
+                    (click)="setPlayerCount(math.max(3, playerCount() - 1))"
+                    aria-label="Remove player"
+                  >
+                    −</button
+                  ><strong>{{ playerCount() }}</strong
+                  ><button
+                    type="button"
+                    (click)="setPlayerCount(math.min(12, playerCount() + 1))"
+                    aria-label="Add player"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div class="player-list">
+                @for (player of players(); track player.id) {
+                  <div class="player-row">
+                    <span class="player-number">{{ $index + 1 }}</span
+                    ><input
+                      [value]="player.name"
+                      (input)="updatePlayerName(player.id, $event)"
+                      [attr.aria-label]="'Name for player ' + ($index + 1)"
+                    /><button
+                      class="icon-button"
+                      type="button"
+                      (click)="removePlayer(player.id)"
+                      [disabled]="players().length <= 3"
+                      aria-label="Remove this player"
+                    >
+                      ×
+                    </button>
+                  </div>
+                }
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="panel-index">02</p>
+                  <h2>Choose the word world</h2>
+                </div>
+              </div>
+              <div class="category-grid">
+                @for (category of visibleCategories(); track category.id) {
+                  <button
+                    class="category-chip"
+                    type="button"
+                    [class.selected]="selectedCategory() === category.id"
+                    (click)="selectedCategory.set(category.id)"
+                  >
+                    <strong>{{ category.name }}</strong
+                    ><small>{{ category.description }}</small
+                    ><span class="check" aria-hidden="true">{{
+                      selectedCategory() === category.id ? '✓' : '+'
+                    }}</span>
+                  </button>
+                }
+              </div>
+              @if (selectedCategory() === 'cricket') {
+                <label class="field-label" for="cricket-pool">Cricket player pool</label
+                ><select
+                  id="cricket-pool"
+                  [value]="selectedCricketPool()"
+                  (change)="selectedCricketPool.set($any($event.target).value)"
+                >
+                  @for (pool of cricketPools; track pool.id) {
+                    <option [value]="pool.id">{{ pool.name }}</option>
+                  }
+                </select>
+              }
+              <label class="field-label" for="custom-heading">Custom list heading</label
+              ><input
+                id="custom-heading"
+                [value]="customWordHeading()"
+                (input)="saveCustomHeading($event)"
+                placeholder="e.g. Family words"
+              /><label class="field-label" for="custom-words"
+                >Custom words <span>comma separated · saved on this device</span></label
+              ><textarea
+                id="custom-words"
+                rows="2"
+                [value]="customWords()"
+                (input)="saveCustomWords($event)"
+                placeholder="e.g. college, monsoon, dosa"
+              ></textarea><button class="primary-button compact-button" type="button" (click)="addImposterCustomList()">Add this custom list <span aria-hidden="true">+</span></button>@for (list of imposterCustomLists(); track list.heading + $index) { <p class="saved-list"><strong>{{ list.heading }}</strong><span>{{ list.values }}</span></p> }<button class="danger-link" type="button" (click)="clearImposterCustomData()">Clear Imposter custom data</button>
+            </section>
+          </div>
+          <aside class="setup-side panel">
+            <p class="panel-index">03</p>
+            <h2>Round rules</h2>
+            <label class="field-label" for="imposter-count">Imposters</label
+            ><select
+              id="imposter-count"
+              [value]="imposterCount()"
+              (change)="imposterCount.set(+$any($event.target).value)"
+            >
+              @for (count of [1, 2, 3]; track count) {
+                @if (count < players().length) {
+                  <option [value]="count">
+                    {{ count }} {{ count === 1 ? 'imposter' : 'imposters' }}
+                  </option>
+                }
+              }</select
+            ><label class="switch-row"
+              ><span
+                ><strong>Give a hint</strong><small>Show the category to the imposter</small></span
+              ><input
+                type="checkbox"
+                [checked]="hintsEnabled()"
+                (change)="hintsEnabled.set($any($event.target).checked)" /><span
+                class="switch"
+                aria-hidden="true"
+              ></span></label
+            ><button
+              class="primary-button"
+              type="button"
+              [disabled]="!canStart()"
+              (click)="startImposter()"
+            >
+              Start the round <span aria-hidden="true">→</span>
+            </button>
+            <p class="tiny-note">The phone will guide each player privately.</p>
+          </aside>
+        </div>
+      }
+      @if (phase() === 'reveal') {
+        <div class="reveal-stage">
+          <p class="eyebrow">PASS THE PHONE TO</p>
+          <div class="player-turn">{{ currentPlayer().name }}</div>
+          <div class="secret-card">
+            <button type="button" class="reveal-button" (click)="revealCard()">
+              @if (!revealOpen()) {
+                <span class="reveal-symbol">◉</span><strong>TAP TO REVEAL</strong
+                ><small>Make sure nobody else can see</small>
+              } @else if (currentPlayer().id === imposterId()) {
+                <span class="reveal-symbol">!</span><strong>YOU ARE THE IMPOSTER</strong
+                ><small>{{
+                  hintsEnabled()
+                    ? 'Hint: ' +
+                      (visibleCategories().find((c) => c.id === selectedCategory())?.name ??
+                        'the chosen category')
+                    : 'Blend in. You do not know the word.'
+                }}</small>
+              } @else {
+                <span class="reveal-symbol">✦</span><strong>YOUR WORD</strong
+                ><span class="secret-word">{{ secretWord() }}</span
+                ><small>Keep it secret. Keep it safe.</small>
+              }
+            </button>
+          </div>
+          <button
+            class="primary-button"
+            type="button"
+            [disabled]="!revealOpen()"
+            (click)="nextReveal()"
+          >
+            {{
+              currentPlayerIndex() === players().length - 1
+                ? 'Show who starts the clue round'
+                : 'Hide & pass to next player'
+            }}
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      }
+      @if (phase() === 'clues') {
+        <div class="phase-stage">
+          <span class="phase-number">04</span>
+          <p class="eyebrow">CLUE ROUND</p>
+          <h2>{{ players()[0].name }} starts.</h2>
+          <p>
+            Go around the table from {{ players()[0].name }}. Give exactly one clue each, then start
+            the discussion.
+          </p>
+          <button class="primary-button" type="button" (click)="beginDiscussion()">
+            Start the discussion <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      }
+      @if (phase() === 'discussion') {
+        <div class="phase-stage">
+          <span class="phase-number">05</span>
+          <p class="eyebrow">DISCUSSION</p>
+          <h2>Make your case.</h2>
+          <p>
+            Talk it out. Who sounded like they were guessing? When the room has a theory, every
+            player votes privately.
+          </p>
+          <button class="primary-button" type="button" (click)="beginVote()">
+            Start player voting <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      }
+      @if (phase() === 'vote') {
+        <div class="phase-stage vote-stage">
+          <span class="phase-number">06</span>
+          <p class="eyebrow">VOTE {{ voteIndex() + 1 }} OF {{ players().length }}</p>
+          <h2>{{ players()[voteIndex()].name }}, choose quietly.</h2>
+          <div class="vote-list">
+            @for (player of players(); track player.id) {
+              <button
+                type="button"
+                [class.selected]="voteTarget() === player.id"
+                (click)="voteTarget.set(player.id)"
+                [disabled]="player.id === players()[voteIndex()].id"
+              >
+                <span>{{ player.name }}</span
+                ><span aria-hidden="true">{{ voteTarget() === player.id ? '●' : '○' }}</span>
+              </button>
+            }
+          </div>
+          <button
+            class="primary-button"
+            type="button"
+            [disabled]="voteTarget() === 0"
+            (click)="submitVote()"
+          >
+            {{ voteIndex() === players().length - 1 ? 'Reveal votes' : 'Submit & pass phone' }}
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      }
+      @if (phase() === 'result') {
+        <div class="phase-stage result-stage">
+          <span class="phase-number">07</span>
+          <p class="eyebrow">THE REVEAL</p>
+          <h2>{{ resultMessage() }}</h2>
+          <div class="result-word">
+            <small>THE SECRET WORD WAS</small><strong>{{ secretWord() }}</strong>
+          </div>
+          <label class="field-label" for="final-guess">Caught imposter: last chance guess</label>
+          <div class="guess-row">
+            <input
+              id="final-guess"
+              [value]="finalGuess()"
+              (input)="finalGuess.set($any($event.target).value)"
+              placeholder="Type the secret word"
+            /><button class="primary-button" type="button" (click)="submitFinalGuess()">
+              Guess
+            </button>
+          </div>
+          <section class="scoreboard panel">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-index">SCOREBOARD</p>
+                <h2>Round leaders</h2>
+              </div>
+              <strong class="leader-label">{{ leader()?.name }} leads</strong>
+            </div>
+            @for (player of players(); track player.id) {
+              <div class="score-row">
+                <span>{{ player.name }}</span
+                ><strong>{{ scoreFor(player.id) }} pts</strong>
+              </div>
+            }
+          </section>
+          <button class="text-button" type="button" (click)="phase.set('setup')">
+            Set up another round
+          </button>
+        </div>
+      }
+    </section>
+  }
+
+  @if (mode() === 'dumsharads') {
+    <section class="game-view page-enter">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DUMSHARADS / {{ dumsharadsStarted() ? 'ROUND IN PLAY' : 'SETUP' }}</p>
+          <h1>Act like<br /><em>nobody's watching.</em></h1>
+        </div>
+        <span class="round-badge">SECOND GAME</span>
+      </div>
+      <section class="scoreboard persistent-scoreboard" [class.scoreboard-hidden]="!showScores()">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-index">DUMSHARADS SCOREBOARD</p>
+            <h2>Table standings</h2>
+          </div>
+          <strong class="leader-label">{{ leader()?.name }} leads</strong>
+        </div>
+        @for (player of players(); track player.id) {
+          <div class="score-row">
+            <span>{{ player.name }}</span
+            ><strong>{{ scoreFor(player.id) }} pts</strong>
+          </div>
+        }
+        <div class="score-actions"><button class="danger-link" type="button" (click)="toggleScores()">{{ showScores() ? 'Hide points' : 'View points' }}</button><button class="danger-link" type="button" (click)="clearPoints()">Clear points</button></div>
+      </section>
+      @if (!dumsharadsStarted()) {
+        <div class="dumsharads-layout panel">
+          <div class="mode-tabs">
+            <button
+              type="button"
+              [class.active]="selectedDumsharadsType() === 'movie'"
+              (click)="changeDumsharadsType('movie')"
+            >
+              Movies</button
+            ><button
+              type="button"
+              [class.active]="selectedDumsharadsType() === 'song'"
+              (click)="changeDumsharadsType('song')"
+            >
+              Songs
+            </button>
+          </div>
+          <p class="section-blurb">
+            Select any mix of movie and song pools. Your custom titles join the same draw.
+          </p>
+          <div class="category-grid">
+            @for (category of dumsharadsOptions(); track category.id) {
+              <button
+                class="category-chip"
+                type="button"
+                [class.selected]="selectedDumsharadsCategories().includes(category.id)"
+                (click)="toggleDumsharadsCategory(category.id)"
+              >
+                <strong>{{ category.name }}</strong
+                ><small>{{ category.titles.length }} starter titles</small
+                ><span class="check" aria-hidden="true">{{
+                  selectedDumsharadsCategories().includes(category.id) ? '✓' : '+'
+                }}</span>
+              </button>
+            }
+          </div>
+          <label class="field-label" for="custom-titles"
+            >Custom list heading</label
+          ><input
+            id="custom-title-heading"
+            [value]="customTitleHeading()"
+            (input)="saveCustomTitleHeading($event)"
+            placeholder="e.g. Family movie night"
+          /><label class="field-label" for="custom-titles"
+            >Custom titles <span>comma separated · saved on this device</span></label
+          ><textarea
+            id="custom-titles"
+            rows="3"
+            [value]="customTitles()"
+            (input)="saveCustomTitles($event)"
+            placeholder="e.g. Vaaranam Aayiram, Master, The Lion King"
+          ></textarea><button class="primary-button compact-button" type="button" (click)="addDumsharadsCustomList()">Add this custom list <span aria-hidden="true">+</span></button>@for (list of dumsharadsCustomLists(); track list.heading + $index) { <p class="saved-list"><strong>{{ list.heading }}</strong><span>{{ list.values }}</span></p> }<button class="danger-link" type="button" (click)="clearDumsharadsCustomData()">Clear Dumsharads custom data</button
+          ><button class="primary-button" type="button" (click)="startDumsharads()">
+            Start Dumsharads <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      } @else {
+        <div class="phase-stage dumsharads-play">
+          <p class="eyebrow">ACTING PROMPT</p>
+          <div class="title-display">{{ generatedTitle() }}</div>
+          <p>
+            Acting player: <strong>{{ players()[actingPlayerIndex()].name }}</strong>
+          </p>
+          <button class="primary-button" type="button" (click)="generateDumsharadsTitle()">
+            Generate another title <span aria-hidden="true">↻</span></button
+          ><label class="field-label" for="finder">Who found it?</label
+          ><select
+            id="finder"
+            [value]="finderId()"
+            (change)="finderId.set(+$any($event.target).value)"
+          >
+            <option value="0">Choose the finder</option>
+            @for (player of players(); track player.id) {
+              @if (player.id !== players()[actingPlayerIndex()].id) {
+                <option [value]="player.id">{{ player.name }}</option>
+              }
+            }</select
+          ><button
+            class="primary-button"
+            type="button"
+            [disabled]="finderId() === 0"
+            (click)="scoreDumsharads()"
+          >
+            Award 2 + 1 points <span aria-hidden="true">→</span>
+          </button>
+          @if (dumsharadsResult()) {
+            <p class="success-message">{{ dumsharadsResult() }}</p>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>

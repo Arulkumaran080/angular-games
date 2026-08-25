@@ -1,0 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root { font-family: 'Space Grotesk', sans-serif; color-scheme: dark; }
+html, body { margin: 0; min-width: 320px; min-height: 100%; }
+body { background: #11100f; }
+button, input, textarea, select { font-family: inherit; }
+button:focus-visible, a:focus-visible { outline: 2px solid #ec4b35; outline-offset: 3px; }
