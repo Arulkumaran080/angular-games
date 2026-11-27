@@ -1,3 +1,14 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+    { path: '', redirectTo: 'home', pathMatch: 'full' },
+    { path: 'home', loadComponent: () => import('./home/home.component').then((m) => m.HomeComponent) },
+    {
+        path: 'player-select/:gameId',
+        loadComponent: () => import('./player-select/player-select.component').then((m) => m.PlayerSelectComponent),
+    },
+    { path: 'imposter', loadComponent: () => import('./imposter/imposter.component').then((m) => m.ImposterComponent) },
+    { path: 'dumsharads', loadComponent: () => import('./dumsharads/dumsharads.component').then((m) => m.DumsharadsComponent) },
+    { path: 'standings', loadComponent: () => import('./standings/standings.component').then((m) => m.StandingsComponent) },
+    { path: '**', redirectTo: 'home' },
+];

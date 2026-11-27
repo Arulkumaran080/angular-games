@@ -1,0 +1,43 @@
+<section class="home-view">
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">GameNight</h1>
+            <p class="hero-subtitle">Party games that make memories</p>
+        </div>
+    </div>
+
+    <div class="games-section">
+        <h2 class="section-title">Choose Your Game</h2>
+        <div class="game-grid">
+            @for (game of games; track game.id) {
+            <button class="game-tile" [class.game-imposter]="game.id === 'imposter'"
+                [class.game-dumsharads]="game.id === 'dumsharads'" (click)="navigateToGame(game.id)" type="button"
+                [attr.aria-label]="'Play ' + game.title" title="Start a new game">
+                <div class="tile-image">
+                    <img [ngSrc]="game.image" fill priority alt="" class="game-image" />
+                </div>
+                <div class="tile-overlay">
+                    <div class="tile-content">
+                        <h3>{{ game.title }}</h3>
+                        <p>{{ game.description }}</p>
+                    </div>
+                </div>
+                <div class="tile-stats">
+                    <span class="stat-item">
+                        <span class="stat-label">High Score</span>
+                        <span class="stat-value">
+                            {{ game.id === 'imposter' ? imposterHighScore() : dumsharadsHighScore() }} pts
+                        </span>
+                    </span>
+                </div>
+            </button>
+            }
+        </div>
+    </div>
+
+    <div class="quick-actions">
+        <button class="action-btn view-scores" (click)="viewScoreboard()" type="button" title="View leaderboards">
+            <span class="icon" aria-hidden="true">📊</span> View Scores
+        </button>
+    </div>
+</section>

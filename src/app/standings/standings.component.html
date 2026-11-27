@@ -1,0 +1,90 @@
+<section class="standings-view">
+    <div class="standings-header">
+        <button class="back-btn" (click)="back()" type="button">← Home</button>
+        <h1>Leaderboards</h1>
+    </div>
+
+    <div class="standings-grid">
+        <section class="scoreboard-card imposter-board">
+            <div class="board-header">
+                <h2>Imposter Game</h2>
+                @if (imposterLeader()) {
+                <div class="leader-badge">
+                    <span class="trophy">👑</span>
+                    <span>{{ imposterLeader()?.name }}</span>
+                </div>
+                }
+            </div>
+            <div class="score-list">
+                @for (entry of imposterBoard(); track entry.player.id) {
+                <div class="score-item">
+                    <span class="player-name">{{ entry.player.name }}</span>
+                    <span class="score-value">{{ entry.points }} pts</span>
+                </div>
+                } @empty {
+                <div class="empty-state">No scores yet</div>
+                }
+            </div>
+        </section>
+
+        <section class="scoreboard-card dumsharads-board">
+            <div class="board-header">
+                <h2>Dumsharads Game</h2>
+                @if (dumsharadsLeader()) {
+                <div class="leader-badge">
+                    <span class="trophy">👑</span>
+                    <span>{{ dumsharadsLeader()?.name }}</span>
+                </div>
+                }
+            </div>
+            <div class="score-list">
+                @for (entry of dumsharadsBoard(); track entry.player.id) {
+                <div class="score-item">
+                    <span class="player-name">{{ entry.player.name }}</span>
+                    <span class="score-value">{{ entry.points }} pts</span>
+                </div>
+                } @empty {
+                <div class="empty-state">No scores yet</div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <section class="total-standings">
+        <div class="section-header">
+            <h2>Overall Rankings</h2>
+        </div>
+        <div class="rankings-table">
+            <div class="ranking-header">
+                <span>Rank</span>
+                <span>Player</span>
+                <span>Imposter</span>
+                <span>Dumsharads</span>
+                <span>Total</span>
+            </div>
+            @for (entry of allScores(); track entry.player.id; let idx = $index) {
+            <div class="ranking-row" [class.top-rank]="idx === 0">
+                <span class="rank">{{ idx + 1 }}</span>
+                <span class="player">{{ entry.player.name }}</span>
+                <span class="points">{{ entry.imposter }}</span>
+                <span class="points">{{ entry.dumsharads }}</span>
+                <span class="total">{{ entry.total }}</span>
+            </div>
+            }
+        </div>
+    </section>
+
+    <!-- Clear Local Storage -->
+    <section class="clear-storage-section">
+        <div class="clear-storage-content">
+            <div>
+                <h3>Game Data</h3>
+                <p>Clear all saved players and game scores from local storage.</p>
+            </div>
+
+            <button class="clear-storage-btn" type="button" (click)="clearStorage()">
+                🗑️ Clear Game Data
+            </button>
+        </div>
+    </section>
+</section>

@@ -1,0 +1,40 @@
+<section class="player-select-panel">
+    <div class="panel-header">
+        <button class="back-btn" (click)="back()" type="button">← Back</button>
+        <h1>Select Your Players</h1>
+    </div>
+
+    <div class="panel-content">
+        <section class="player-setup">
+            <div class="setup-header">
+                <h2>Build Your Table</h2>
+                <span class="player-count">{{ gameState.players().length }} players</span>
+            </div>
+
+            <div class="player-stepper">
+                <button type="button" (click)="setPlayerCount(gameState.players().length - 1)"
+                    [disabled]="gameState.players().length <= minPlayers" class="stepper-btn"
+                    aria-label="Remove player">−</button>
+                <span class="stepper-value" aria-live="polite">{{ gameState.players().length }}</span>
+                <button type="button" (click)="setPlayerCount(gameState.players().length + 1)"
+                    [disabled]="gameState.players().length >= maxPlayers" class="stepper-btn"
+                    aria-label="Add player">+</button>
+            </div>
+
+            <div class="player-inputs">
+                @for (player of gameState.players(); track player.id; let idx = $index) {
+                <div class="player-input-row">
+                    <span class="player-idx">{{ idx + 1 }}</span>
+                    <input type="text" [value]="player.name" (input)="updatePlayerName(idx, $event)"
+                        (blur)="commitPlayerName(idx, $event)" [attr.aria-label]="'Player ' + (idx + 1) + ' name'"
+                        placeholder="Player name" class="player-name-input" />
+                </div>
+                }
+            </div>
+        </section>
+
+        <button type="button" (click)="startGame()" class="primary-btn">
+            Start {{ gameTitle() }} ➜
+        </button>
+    </div>
+</section>
