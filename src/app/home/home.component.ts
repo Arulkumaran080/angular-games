@@ -29,13 +29,13 @@ export class HomeComponent {
             title: 'Imposter',
             description: 'One player is faking it.',
             tag: 'Hot',
-            image: '/images/imposter.svg',
+            image: 'images/imposter.svg',
         },
         {
             id: 'dumsharads',
             title: 'Dumsharads',
             description: 'Act it out, no words.',
-            image: '/images/dumsharads.svg',
+            image: 'images/dumsharads.svg',
         },
     ];
 
