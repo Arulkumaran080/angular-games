@@ -1,0 +1,107 @@
+<p class="selection-summary" [class.empty]="words.selectedWorlds().length === 0">{{ selectionSummary() }}</p>
+<p class="visually-hidden" aria-live="polite">{{ statusMessage() }}</p>
+
+<details class="custom-box editor-box" [class.editing]="editingWorld()" [open]="editorOpen()"
+    (toggle)="onEditorToggle($event)">
+    <summary>
+        @if (editingWorld(); as world) {
+        Edit “{{ world.name }}”
+        } @else {
+        Add your own words
+        }
+    </summary>
+
+    @if (editingWorld(); as world) {
+    @if (!world.custom) {
+    <p class="editor-note">This is a built-in list. Your changes stay on this device, and you can restore the
+        original at any time.</p>
+    }
+    }
+
+    <label class="field-label" for="world-name">List name</label>
+    <input #nameInput id="world-name" [value]="draftName()" (input)="draftName.set($any($event.target).value)"
+        placeholder="e.g. Family words" autocomplete="off"
+        [attr.aria-describedby]="editorError() ? 'world-editor-error' : null" />
+
+    <label class="field-label" for="world-words">
+        Words <span>· comma separated, saved on this device</span>
+    </label>
+    <textarea id="world-words" rows="4" [value]="draftWords()" (input)="draftWords.set($any($event.target).value)"
+        placeholder="e.g. college, monsoon, dosa"
+        [attr.aria-describedby]="editorError() ? 'world-editor-error' : null"></textarea>
+
+    @if (editorError()) {
+    <p class="field-error" id="world-editor-error" role="alert">{{ editorError() }}</p>
+    }
+
+    <button class="primary-button add-button editor-save" type="button" (click)="saveDraft()">
+        @if (editingWorld()) {
+        Save changes
+        } @else {
+        <app-icon name="plus" /> Add this list
+        }
+    </button>
+    @if (editingWorld(); as world) {
+    <div class="link-row">
+        <button class="text-link" type="button" (click)="cancelEdit()">Cancel</button>
+        @if (world.edited) {
+        <button class="text-link" type="button" (click)="restore(world)">Restore original</button>
+        }
+    </div>
+    }
+</details>
+
+@if (words.customWorlds().length > 0) {
+<h3 class="group-label" id="custom-worlds-label" tabindex="-1" #customHeading>
+    Your word worlds <span class="badge badge-muted">{{ words.customWorlds().length }}</span>
+</h3>
+<div class="category-grid" role="group" aria-labelledby="custom-worlds-label">
+    @for (world of words.customWorlds(); track world.id) {
+    <ng-container [ngTemplateOutlet]="worldCard" [ngTemplateOutletContext]="{ $implicit: world }" />
+    }
+</div>
+}
+
+<h3 class="group-label" id="builtin-worlds-label" tabindex="-1" #builtInHeading>Built-in word worlds</h3>
+<div class="category-grid" role="group" aria-labelledby="builtin-worlds-label">
+    @for (world of words.builtInWorlds(); track world.id) {
+    <ng-container [ngTemplateOutlet]="worldCard" [ngTemplateOutletContext]="{ $implicit: world }" />
+    }
+</div>
+
+<ng-template #worldCard let-world>
+    <div class="world-card" [class.custom-card]="world.custom" [class.selected-card]="words.isSelected(world.id)"
+        [class.editing-card]="editingId() === world.id">
+        <button class="category-chip" type="button" [class.selected]="words.isSelected(world.id)"
+            [attr.aria-pressed]="words.isSelected(world.id)" (click)="words.toggle(world.id)">
+            @if (world.custom || world.edited) {
+            <span class="world-tag">{{ world.custom ? 'Custom' : 'Edited' }}</span>
+            }
+            <strong>{{ world.name }}</strong>
+            <small>{{ world.custom ? world.words.length + ' words' : world.description }}</small>
+            <span class="check" aria-hidden="true">{{ words.isSelected(world.id) ? '✓' : '+' }}</span>
+        </button>
+        <div class="card-actions">
+            <button class="card-action" type="button" (click)="editOrKeep(world)"
+                [attr.aria-label]="(pendingDeleteId() === world.id ? 'Keep ' : 'Edit ') + world.name">
+                @if (pendingDeleteId() !== world.id) {
+                <app-icon name="edit" />
+                }
+                {{ pendingDeleteId() === world.id ? 'Keep' : 'Edit' }}
+            </button>
+            @if (world.custom) {
+            <button class="card-action danger" type="button" (click)="deleteOrConfirm(world)"
+                [class.confirm]="pendingDeleteId() === world.id"
+                [attr.aria-label]="(pendingDeleteId() === world.id ? 'Confirm delete ' : 'Delete ') + world.name">
+                <app-icon name="trash" />
+                {{ pendingDeleteId() === world.id ? 'Confirm' : 'Delete' }}
+            </button>
+            } @else if (world.edited) {
+            <button class="card-action" type="button" (click)="restore(world)"
+                [attr.aria-label]="'Restore original ' + world.name">
+                <app-icon name="restore" /> Restore
+            </button>
+            }
+        </div>
+    </div>
+</ng-template>

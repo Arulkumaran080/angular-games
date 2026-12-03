@@ -1,43 +1,66 @@
-<section class="home-view">
-    <div class="hero-section">
-        <div class="hero-content">
-            <h1 class="hero-title">GameNight</h1>
-            <p class="hero-subtitle">Party games that make memories</p>
+<section class="page page-enter">
+    <header class="home-header">
+        <div>
+            <p class="greeting">Hi there <span aria-hidden="true">👋</span></p>
+            <h1 class="page-title">Ready for game night?</h1>
         </div>
-    </div>
+        <span class="brand-mark" aria-hidden="true">🎲</span>
+    </header>
 
-    <div class="games-section">
-        <h2 class="section-title">Choose Your Game</h2>
-        <div class="game-grid">
-            @for (game of games; track game.id) {
-            <button class="game-tile" [class.game-imposter]="game.id === 'imposter'"
-                [class.game-dumsharads]="game.id === 'dumsharads'" (click)="navigateToGame(game.id)" type="button"
-                [attr.aria-label]="'Play ' + game.title" title="Start a new game">
-                <div class="tile-image">
-                    <img [ngSrc]="game.image" fill priority alt="" class="game-image" />
-                </div>
-                <div class="tile-overlay">
-                    <div class="tile-content">
-                        <h3>{{ game.title }}</h3>
-                        <p>{{ game.description }}</p>
-                    </div>
-                </div>
-                <div class="tile-stats">
-                    <span class="stat-item">
-                        <span class="stat-label">High Score</span>
-                        <span class="stat-value">
-                            {{ game.id === 'imposter' ? imposterHighScore() : dumsharadsHighScore() }} pts
+    <div class="split-layout">
+        <div class="split">
+            <div class="accent-card">
+                <div class="game-grid">
+                    @for (game of games; track game.id) {
+                    <button class="game-tile ink-tile" type="button" (click)="navigateToGame(game.id)">
+                        <span class="tile-art">
+                            <img [ngSrc]="game.image" fill priority alt="" />
                         </span>
-                    </span>
+                        <span class="tile-label">
+                            <strong>{{ game.title }}</strong>
+                            @if (game.tag) {
+                            <span class="badge">{{ game.tag }}</span>
+                            }
+                        </span>
+                        <span class="tile-desc">{{ game.description }}</span>
+                    </button>
+                    }
                 </div>
-            </button>
-            }
-        </div>
-    </div>
 
-    <div class="quick-actions">
-        <button class="action-btn view-scores" (click)="viewScoreboard()" type="button" title="View leaderboards">
-            <span class="icon" aria-hidden="true">📊</span> View Scores
-        </button>
+                <a class="players-pill ink-tile" routerLink="/player-select/imposter">
+                    <app-icon name="users" />
+                    <span class="players-pill-text">Who's playing?</span>
+                    <span class="count-chip">{{ playerCount() }} players <app-icon name="chevron" /></span>
+                </a>
+            </div>
+        </div>
+
+        <div class="split">
+            <h2 class="section-title">
+                Top players
+                <a class="see-all" routerLink="/standings">See all</a>
+            </h2>
+
+            <div class="card list-card">
+                <ul class="list">
+                    @for (entry of leaders(); track entry.player.id; let idx = $index) {
+                    <li>
+                        <a class="list-row" routerLink="/standings">
+                            <span class="avatar" [class.avatar-accent]="idx === 0 && entry.total > 0">{{ idx + 1 }}</span>
+                            <span class="list-row-text">
+                                <strong>{{ entry.player.name }}</strong>
+                                <small>Imposter {{ entry.imposter }} · Dumsharads {{ entry.dumsharads }}</small>
+                            </span>
+                            <span class="points">{{ entry.total }} pts</span>
+                            <span class="chevron"><app-icon name="chevron" /></span>
+                        </a>
+                    </li>
+                    }
+                </ul>
+                @if (!hasScores()) {
+                <p class="empty-note">No points yet. Start a game to get on the board.</p>
+                }
+            </div>
+        </div>
     </div>
 </section>

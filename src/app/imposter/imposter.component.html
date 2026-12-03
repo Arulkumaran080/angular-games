@@ -1,172 +1,111 @@
-<section class="game-view page-enter">
-    <div class="section-heading">
-        <div>
-            <p class="eyebrow">IMPOSTER / {{ phase() === 'setup' ? 'SETUP' : 'ROUND IN PLAY' }}</p>
-            <h1>Who can keep<br /><em>a straight face?</em></h1>
+<section class="page page-enter">
+    <header class="page-header">
+        <a class="icon-btn" routerLink="/home" aria-label="Back to games">
+            <app-icon name="back" />
+        </a>
+        <div class="page-heading">
+            <p class="eyebrow">Imposter · {{ phase() === 'setup' ? 'Setup' : 'Round ' + round() }}</p>
+            <h1 class="page-title">Who's <em>faking it?</em></h1>
         </div>
-        <span class="round-badge">LOCAL ROUND</span>
-    </div>
-
+    </header>
 
     @if (phase() === 'setup') {
-    <div class="setup-layout">
-        <div class="setup-main">
+    <div class="split-layout">
+    <section class="panel">
+        <p class="panel-index">STEP 1</p>
+        <h2>Pick word worlds</h2>
+        <p class="section-blurb">Mix as many as you like. The secret word is drawn from all of them.</p>
+        <app-word-world-picker />
+    </section>
 
-            <section class="panel">
-                <div class="panel-heading">
-                    <div>
-                        <p class="panel-index">01</p>
-                        <h2>Choose the word world</h2>
-                    </div>
-                </div>
-                <div class="category-grid">
-                    @for (category of visibleCategories(); track category.id) {
-                    <button class="category-chip" type="button" [class.selected]="selectedCategory() === category.id"
-                        (click)="selectedCategory.set(category.id)">
-                        <strong>{{ category.name }}</strong>
-                        <small>{{ category.description }}</small>
-                        <span class="check" aria-hidden="true">
-                            {{ selectedCategory() === category.id ? '✓' : '+' }}
-                        </span>
-                    </button>
-                    }
-                </div>
+    <div class="split">
+    <section class="panel">
+        <p class="panel-index">STEP 2</p>
+        <h2>Round rules</h2>
 
-                <label class="field-label" for="custom-heading">Custom list heading</label>
-                <input id="custom-heading" [value]="customWordHeading()" (input)="saveCustomHeading($event)"
-                    placeholder="e.g. Family words" />
+        <app-imposter-rules [(imposterCount)]="imposterCount" [(hintsEnabled)]="hintsEnabled"
+            [countOptions]="imposterCountOptions()" />
+    </section>
 
-                <label class="field-label" for="custom-words">
-                    Custom words <span>comma separated · saved on this device</span>
-                </label>
-                <textarea id="custom-words" rows="2" [value]="customWords()" (input)="saveCustomWords($event)"
-                    placeholder="e.g. college, monsoon, dosa"></textarea>
-
-                <button class="primary-button compact-button" type="button" (click)="addImposterCustomList()">
-                    Add this custom list <span aria-hidden="true">+</span>
-                </button>
-
-                @for (list of imposterCustomLists(); track list.heading + $index) {
-                <p class="saved-list">
-                    <strong>{{ list.heading }}</strong>
-                    <span>{{ list.values }}</span>
-                </p>
-                }
-
-                <button class="danger-link" type="button" (click)="clearImposterCustomData()">
-                    Clear Imposter custom data
-                </button>
-            </section>
-        </div>
-
-        <aside class="setup-side panel">
-            <p class="panel-index">02</p>
-            <h2>Round rules</h2>
-            <label class="field-label" for="imposter-count">Imposters</label>
-            <select id="imposter-count" [value]="imposterCount()"
-                (change)="imposterCount.set(+$any($event.target).value)">
-                @for (count of imposterCountOptions(); track count) {
-                <option [value]="count">{{ count }} {{ count === 1 ? 'imposter' : 'imposters' }}</option>
-                }
-            </select>
-
-            <label class="switch-row">
-                <span>
-                    <strong>Give a hint</strong>
-                    <small>Show the category to the imposter</small>
-                </span>
-                <input type="checkbox" [checked]="hintsEnabled()"
-                    (change)="hintsEnabled.set($any($event.target).checked)" />
-                <span class="switch" aria-hidden="true"></span>
-            </label>
-
-            <button class="primary-button" type="button" [disabled]="!canStart()" (click)="startImposter()">
-                Start the round <span aria-hidden="true">→</span>
-            </button>
-            <p class="tiny-note">The phone will guide each player privately.</p>
-        </aside>
+    <button class="primary-button" type="button" [disabled]="!canStart()" (click)="startImposter()">
+        <app-icon name="play" /> Start the round
+    </button>
+    <p class="tiny-note">The phone will guide each player privately.</p>
+    </div>
     </div>
     }
 
     @if (phase() === 'reveal') {
-    <div class="reveal-stage">
-        <p class="eyebrow">PASS THE PHONE TO</p>
-        <div class="player-turn">{{ currentPlayer().name }}</div>
-        <div class="secret-card">
-            <button type="button" class="reveal-button" (click)="revealCard()">
-                @if (!revealOpen()) {
-                <span class="reveal-symbol">◉</span>
-                <strong>TAP TO REVEAL</strong>
-                <small>Make sure nobody else can see</small>
-                } @else if (isImposter(currentPlayer().id)) {
-                <span class="reveal-symbol">!</span>
-                <strong>{{ imposterIds().length > 1 ? 'YOU ARE AN IMPOSTER' : 'YOU ARE THE IMPOSTER' }}</strong>
-                <small>
-                    {{
-                    hintsEnabled()
-                    ? 'Hint: ' +
-                    (visibleCategories().find((c) => c.id === selectedCategory())?.name ??
-                    'the chosen category')
-                    : 'Blend in. You do not know the word.'
-                    }}
-                </small>
-                } @else {
-                <span class="reveal-symbol">✦</span>
-                <strong>YOUR WORD</strong>
-                <span class="secret-word">{{ secretWord() }}</span>
-                <small>Keep it secret. Keep it safe.</small>
-                }
-            </button>
+    <div class="phase-stage reveal-stage">
+        <div class="turn-banner">
+            <span>Pass the phone to</span>
+            <strong>{{ currentPlayer().name }}</strong>
+            <span class="badge badge-dark">{{ currentPlayerIndex() + 1 }} / {{ players().length }}</span>
         </div>
+
+        <button type="button" class="reveal-card glass" [class.open]="revealOpen()" (click)="revealCard()">
+            @if (!revealOpen()) {
+            <span class="reveal-symbol" aria-hidden="true">👀</span>
+            <strong>Tap to reveal</strong>
+            <small>Make sure nobody else can see</small>
+            } @else if (isImposter(currentPlayer().id)) {
+            <span class="reveal-symbol" aria-hidden="true">🕵️</span>
+            <strong>{{ imposterIds().length > 1 ? 'You are an imposter' : 'You are the imposter' }}</strong>
+            <small>
+                {{
+                hintsEnabled()
+                ? 'Hint: ' + secretWorldName()
+                : 'Blend in. You do not know the word.'
+                }}
+            </small>
+            } @else {
+            <small class="reveal-kicker">Your word</small>
+            <span class="secret-word">{{ secretWord() }}</span>
+            <small>Keep it secret. Keep it safe.</small>
+            }
+        </button>
+
         <button class="primary-button" type="button" [disabled]="!revealOpen()" (click)="nextReveal()">
-            {{
-            currentPlayerIndex() === players().length - 1
-            ? 'Show who starts the clue round'
-            : 'Hide & pass to next player'
-            }}
-            <span aria-hidden="true">→</span>
+            {{ currentPlayerIndex() === players().length - 1 ? 'See who starts' : 'Hide & pass to next player' }}
         </button>
     </div>
     }
 
     @if (phase() === 'clues') {
     <div class="phase-stage">
-        <span class="phase-number">04</span>
-        <p class="eyebrow">CLUE ROUND</p>
-        <h2>{{ startingPlayer().name }} starts.</h2>
-        <p>
-            Go around the table from {{ startingPlayer().name }}. Give exactly one clue each, then start
-            the discussion.
-        </p>
-        <button class="primary-button" type="button" (click)="beginDiscussion()">
-            Start the discussion <span aria-hidden="true">→</span>
-        </button>
+        <div class="phase-hero">
+            <span class="phase-number">1</span>
+            <p class="eyebrow">Clue round</p>
+            <h2>{{ startingPlayer().name }} starts.</h2>
+            <p>Go around the table from {{ startingPlayer().name }}. One clue each, then talk it out.</p>
+        </div>
+        <button class="primary-button" type="button" (click)="beginDiscussion()">Start the discussion</button>
     </div>
     }
 
     @if (phase() === 'discussion') {
     <div class="phase-stage">
-        <span class="phase-number">05</span>
-        <p class="eyebrow">DISCUSSION</p>
-        <h2>Make your case.</h2>
-        <p>
-            Talk it out. Who sounded like they were guessing? When the room has a theory, every
-            player votes privately.
-        </p>
-        <button class="primary-button" type="button" (click)="beginVote()">
-            Start player voting <span aria-hidden="true">→</span>
-        </button>
+        <div class="phase-hero">
+            <span class="phase-number">2</span>
+            <p class="eyebrow">Discussion</p>
+            <h2>Make your case.</h2>
+            <p>Who sounded like they were guessing? When the room has a theory, everyone votes privately.</p>
+        </div>
+        <button class="primary-button" type="button" (click)="beginVote()">Start voting</button>
     </div>
     }
 
     @if (phase() === 'vote') {
-    <div class="phase-stage vote-stage">
-        <span class="phase-number">06</span>
-        <p class="eyebrow">VOTE {{ voteIndex() + 1 }} OF {{ players().length }}</p>
-        <h2>{{ players()[voteIndex()].name }}, choose quietly.</h2>
-        <div class="vote-list">
+    <div class="phase-stage">
+        <div class="phase-hero">
+            <span class="phase-number">3</span>
+            <p class="eyebrow">Vote {{ voteIndex() + 1 }} of {{ players().length }}</p>
+            <h2>{{ players()[voteIndex()].name }}, choose quietly.</h2>
+        </div>
+        <div class="vote-list" role="group" aria-label="Pick who you think is the imposter">
             @for (player of players(); track player.id) {
-            <button type="button" [class.selected]="voteTarget() === player.id" (click)="voteTarget.set(player.id)"
+            <button type="button" [class.selected]="voteTarget() === player.id"
+                [attr.aria-pressed]="voteTarget() === player.id" (click)="voteTarget.set(player.id)"
                 [disabled]="player.id === players()[voteIndex()].id">
                 <span>{{ player.name }}</span>
                 <span aria-hidden="true">{{ voteTarget() === player.id ? '●' : '○' }}</span>
@@ -175,37 +114,43 @@
         </div>
         <button class="primary-button" type="button" [disabled]="voteTarget() === 0" (click)="submitVote()">
             {{ voteIndex() === players().length - 1 ? 'Reveal votes' : 'Submit & pass phone' }}
-            <span aria-hidden="true">→</span>
         </button>
     </div>
     }
 
     @if (phase() === 'result') {
-    <div class="phase-stage result-stage">
-        <span class="phase-number">07</span>
-        <p class="eyebrow">THE REVEAL</p>
-        <h2 aria-live="polite">{{ resultMessage() }}</h2>
+    <div class="phase-stage">
+        <div class="phase-hero">
+            <p class="eyebrow">The reveal</p>
+            <h2 aria-live="polite">{{ resultMessage() }}</h2>
+        </div>
         <div class="result-word">
             <small>THE SECRET WORD WAS</small>
             <strong>{{ secretWord() }}</strong>
         </div>
         @if (canGuess()) {
-        <label class="field-label" for="final-guess">Caught imposter: last chance guess</label>
-        <div class="guess-row">
-            <input id="final-guess" [value]="finalGuess()" (input)="finalGuess.set($any($event.target).value)"
-                (keydown.enter)="submitFinalGuess()" placeholder="Type the secret word" />
-            <button class="primary-button" type="button" [disabled]="!finalGuess().trim()" (click)="submitFinalGuess()">
-                Guess
-            </button>
+        <div class="panel guess-panel">
+            <label class="field-label" for="final-guess">Caught imposter: last-chance guess</label>
+            <div class="guess-row">
+                <input id="final-guess" [value]="finalGuess()" (input)="finalGuess.set($any($event.target).value)"
+                    (keydown.enter)="submitFinalGuess()" placeholder="Type the secret word" autocomplete="off"
+                    enterkeyhint="done" />
+                <button class="primary-button" type="button" [disabled]="!finalGuess().trim()"
+                    (click)="submitFinalGuess()">
+                    Guess
+                </button>
+            </div>
         </div>
         }
         <section class="scoreboard panel">
             <div class="panel-heading">
                 <div>
                     <p class="panel-index">SCOREBOARD</p>
-                    <h2>Round leaders</h2>
+                    <h2>Imposter points</h2>
                 </div>
-                <strong class="leader-label">{{ leader()?.name }} leads</strong>
+                @if (leader(); as top) {
+                <strong class="leader-label">{{ top.name }} leads</strong>
+                }
             </div>
             @for (player of players(); track player.id) {
             <div class="score-row">
@@ -214,9 +159,46 @@
             </div>
             }
         </section>
-        <button class="text-button" type="button" (click)="setupAnotherRound()">
-            Set up another round
-        </button>
+
+        @if (editingSettings()) {
+        <div class="between-rounds">
+            <div class="between-rounds-head">
+                <h2 class="section-title" id="settings-title" tabindex="-1" #settingsTitle>Before the next round</h2>
+                <button class="mini-button" type="button" (click)="toggleSettings()">Done</button>
+            </div>
+            <div class="split-layout">
+                <section class="panel" aria-labelledby="worlds-title">
+                    <p class="panel-index">WORD WORLDS</p>
+                    <h2 id="worlds-title">Pick word worlds</h2>
+                    <app-word-world-picker />
+                </section>
+                <section class="panel" aria-labelledby="rules-title">
+                    <p class="panel-index">ROUND RULES</p>
+                    <h2 id="rules-title">Imposters &amp; hints</h2>
+                    <app-imposter-rules [(imposterCount)]="imposterCount" [(hintsEnabled)]="hintsEnabled"
+                        [countOptions]="imposterCountOptions()" />
+                </section>
+            </div>
+        </div>
+        }
+
+        <div class="round-actions">
+            <button class="primary-button" type="button" [disabled]="!canStart()" (click)="nextRound()">
+                <app-icon name="play" /> Next round
+            </button>
+            @if (!canStart()) {
+            <p class="tiny-note">Select at least one word world to keep playing.</p>
+            }
+            <div class="secondary-actions">
+                <button class="primary-button compact-button" type="button" [attr.aria-expanded]="editingSettings()"
+                    (click)="toggleSettings()">
+                    <app-icon name="edit" /> Words &amp; rules
+                </button>
+                <button class="primary-button compact-button end-button" type="button" (click)="endGame()">
+                    <app-icon name="home" /> End game
+                </button>
+            </div>
+        </div>
     </div>
     }
 </section>

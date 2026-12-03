@@ -1,113 +1,125 @@
-<section class="game-view page-enter">
-    <div class="section-heading">
-        <div>
-            <p class="eyebrow">DUMSHARADS / {{ dumsharadsStarted() ? 'ROUND IN PLAY' : 'SETUP' }}</p>
-            <h1>Act like<br /><em>nobody's watching.</em></h1>
+<section class="page page-enter">
+    <header class="page-header">
+        <a class="icon-btn" routerLink="/home" aria-label="Back to games">
+            <app-icon name="back" />
+        </a>
+        <div class="page-heading">
+            <p class="eyebrow">Dumsharads · {{ dumsharadsStarted() ? 'Round in play' : 'Setup' }}</p>
+            <h1 class="page-title">Act it <em>out.</em></h1>
         </div>
-        <span class="round-badge">SECOND GAME</span>
-    </div>
+    </header>
 
     @if (!dumsharadsStarted()) {
-    <div class="dumsharads-layout panel">
-        <div class="mode-tabs">
+    <div class="setup-stack">
+    <section class="panel">
+        <div class="mode-tabs" role="group" aria-label="Title type">
             <button type="button" [class.active]="selectedDumsharadsType() === 'movie'"
-                (click)="changeDumsharadsType('movie')">
+                [attr.aria-pressed]="selectedDumsharadsType() === 'movie'" (click)="changeDumsharadsType('movie')">
                 Movies
             </button>
             <button type="button" [class.active]="selectedDumsharadsType() === 'song'"
-                (click)="changeDumsharadsType('song')">
+                [attr.aria-pressed]="selectedDumsharadsType() === 'song'" (click)="changeDumsharadsType('song')">
                 Songs
             </button>
         </div>
 
-        <p class="section-blurb">
-            Select any mix of movie and song pools. Your custom lists join the same draw.
-        </p>
+        <p class="section-blurb">Mix any movie and song pools. Your custom lists join the same draw.</p>
 
         <div class="category-grid">
             @for (pool of availablePools(); track pool.id) {
             <div class="category-card">
                 <button class="category-chip" type="button" [class.selected]="selectedPoolIds().includes(pool.id)"
-                    (click)="togglePoolSelection(pool.id)">
+                    [attr.aria-pressed]="selectedPoolIds().includes(pool.id)" (click)="togglePoolSelection(pool.id)">
                     <strong>{{ pool.name }}</strong>
-                    <small>{{ pool.type === 'custom' ? pool.count + ' custom titles' : pool.count + ' starter titles'
-                        }}</small>
+                    <small>{{ pool.count }} {{ pool.type === 'custom' ? 'custom' : 'starter' }} titles</small>
                     <span class="check" aria-hidden="true">{{ selectedPoolIds().includes(pool.id) ? '✓' : '+' }}</span>
                 </button>
-
                 @if (pool.type === 'custom') {
                 <button class="mini-button" type="button" (click)="editCustomList(pool.customIndex ?? 0)">
-                    Edit
+                    Edit {{ pool.name }}
                 </button>
                 }
             </div>
             }
         </div>
 
-        <label class="field-label" for="custom-title-heading">Custom list heading</label>
-        <input id="custom-title-heading" [value]="customTitleHeading()" (input)="saveCustomTitleHeading($event)"
-            placeholder="e.g. Family movie night" />
+        <details class="custom-box" [open]="editingCustomListIndex() !== null">
+            <summary>{{ editingCustomListIndex() !== null ? 'Edit custom list' : 'Add your own titles' }}</summary>
 
-        <label class="field-label" for="custom-titles">
-            Custom titles <span>comma separated · saved on this device</span>
-        </label>
-        <textarea id="custom-titles" rows="3" [value]="customTitles()" (input)="saveCustomTitles($event)"
-            placeholder="e.g. Vaaranam Aayiram, Master, The Lion King"></textarea>
+            <label class="field-label" for="custom-title-heading">List name</label>
+            <input id="custom-title-heading" [value]="customTitleHeading()" (input)="saveCustomTitleHeading($event)"
+                placeholder="e.g. Family movie night" />
 
-        <button class="primary-button compact-button" type="button" (click)="addDumsharadsCustomList()">
-            {{ editingCustomListIndex() !== null ? 'Update this custom list' : 'Add this custom list' }}
-            <span aria-hidden="true">+</span>
-        </button>
+            <label class="field-label" for="custom-titles">
+                Titles <span>· comma separated, saved on this device</span>
+            </label>
+            <textarea id="custom-titles" rows="3" [value]="customTitles()" (input)="saveCustomTitles($event)"
+                placeholder="e.g. Vaaranam Aayiram, Master, The Lion King"></textarea>
 
-        @if (editingCustomListIndex() !== null) {
-        <button class="danger-link" type="button" (click)="cancelCustomListEdit()">Cancel edit</button>
-        }
+            <button class="primary-button compact-button add-button" type="button" (click)="addDumsharadsCustomList()">
+                <app-icon name="plus" />
+                {{ editingCustomListIndex() !== null ? 'Update this list' : 'Add this list' }}
+            </button>
 
-        <button class="danger-link" type="button" (click)="clearDumsharadsCustomData()">
-            Clear Dumsharads custom data
-        </button>
+            <div class="link-row">
+                @if (editingCustomListIndex() !== null) {
+                <button class="danger-link" type="button" (click)="cancelCustomListEdit()">Cancel edit</button>
+                }
+                <button class="danger-link" type="button" (click)="clearDumsharadsCustomData()">
+                    Clear custom titles
+                </button>
+            </div>
+        </details>
+    </section>
 
-        <button class="primary-button" type="button" [disabled]="!hasSelectedTitles()" (click)="startDumsharads()">
-            Start Dumsharads <span aria-hidden="true">→</span>
-        </button>
+    <button class="primary-button" type="button" [disabled]="!hasSelectedTitles()" (click)="startDumsharads()">
+        <app-icon name="play" /> Start Dumsharads
+    </button>
     </div>
     } @else {
-    <div class="phase-stage dumsharads-play">
-        <p class="eyebrow">ACTING PROMPT</p>
-        <div class="title-display">{{ generatedTitle() || 'Waiting for the next title' }}</div>
-        <p>
-            Acting player: <strong>{{ currentActingPlayer().name }}</strong>
-        </p>
-        <button class="primary-button" type="button" (click)="generateDumsharadsTitle()">
-            Generate another title <span aria-hidden="true">↻</span>
+    <div class="phase-stage play-stage">
+        <div class="turn-row glass">
+            <span class="avatar avatar-accent" aria-hidden="true">🎭</span>
+            <span class="list-row-text">
+                <small>Now acting</small>
+                <strong>{{ currentActingPlayer().name }}</strong>
+            </span>
+        </div>
+
+        <div class="title-display" aria-live="polite">{{ generatedTitle() || 'Tap below for a title' }}</div>
+
+        <button class="text-button" type="button" (click)="generateDumsharadsTitle()">
+            {{ generatedTitle() ? 'Generate another title' : 'Generate a title' }} <span aria-hidden="true">↻</span>
         </button>
 
-        <label class="field-label" for="finder">Who found it?</label>
-        <select id="finder" [value]="finderId()" (change)="finderId.set(+$any($event.target).value)">
-            <option value="0">Choose the finder</option>
-            @for (player of players(); track player.id) {
-            @if (player.id !== currentActingPlayer().id) {
-            <option [value]="player.id">{{ player.name }}</option>
+        <section class="panel finder-panel">
+            <label class="field-label" for="finder">Who guessed it?</label>
+            <select id="finder" [value]="finderId()" (change)="finderId.set(+$any($event.target).value)">
+                <option value="0">Choose the player</option>
+                @for (player of players(); track player.id) {
+                @if (player.id !== currentActingPlayer().id) {
+                <option [value]="player.id">{{ player.name }}</option>
+                }
+                }
+            </select>
+            <button class="primary-button award-button" type="button"
+                [disabled]="finderId() === 0 || !hasActiveTitle()" (click)="scoreDumsharads()">
+                Award points (2 + 1)
+            </button>
+            @if (dumsharadsResult()) {
+            <p class="success-message" role="status">{{ dumsharadsResult() }}</p>
             }
-            }
-        </select>
-
-        <button class="primary-button" type="button" [disabled]="finderId() === 0 || !hasActiveTitle()"
-            (click)="scoreDumsharads()">
-            Award 2 + 1 points <span aria-hidden="true">→</span>
-        </button>
-
-        @if (dumsharadsResult()) {
-        <p class="success-message" role="status">{{ dumsharadsResult() }}</p>
-        }
+        </section>
 
         <section class="scoreboard panel">
             <div class="panel-heading">
                 <div>
                     <p class="panel-index">SCOREBOARD</p>
-                    <h2>Round leaders</h2>
+                    <h2>Dumsharads points</h2>
                 </div>
-                <strong class="leader-label">{{ leader()?.name ?? 'No scores yet' }} leads</strong>
+                @if (leader(); as top) {
+                <strong class="leader-label">{{ top.name }} leads</strong>
+                }
             </div>
             @for (player of players(); track player.id) {
             <div class="score-row">

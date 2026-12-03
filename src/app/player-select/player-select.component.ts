@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
+import { IconComponent } from '../shared/icon.component';
 
 type GameId = 'imposter' | 'dumsharads';
 
@@ -12,6 +13,7 @@ const MAX_PLAYERS = 12;
     selector: 'app-player-select',
     templateUrl: './player-select.component.html',
     styleUrl: './player-select.component.css',
+    imports: [IconComponent],
 })
 export class PlayerSelectComponent {
     private readonly router = inject(Router);

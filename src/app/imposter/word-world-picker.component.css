@@ -1,0 +1,218 @@
+:host {
+    display: block;
+}
+
+.selection-summary {
+    margin: 8px 2px 4px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.selection-summary.empty {
+    color: var(--danger);
+}
+
+/* ---------- Add / edit form ---------- */
+
+.editor-box {
+    margin: 12px 0 4px;
+}
+
+.editor-box .field-label:first-of-type {
+    margin-top: 4px;
+}
+
+.editor-save {
+    min-height: 50px;
+}
+
+.editor-box.editing {
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+.editor-note {
+    margin-bottom: 14px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.field-error {
+    margin-top: 8px;
+    color: var(--danger);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.link-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.text-link {
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ---------- Groups ---------- */
+
+.group-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 2px 8px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.group-label:focus {
+    outline: none;
+}
+
+.group-label:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+/* ---------- Cards: selectable chip with an attached action footer ---------- */
+
+/* A little wider than the shared grid so "Edit | Delete" always fits. */
+.category-grid {
+    grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+}
+
+.world-card {
+    --card-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--card-radius);
+    background: var(--surface-2);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    transition: border-color 0.2s ease;
+}
+
+.world-card.custom-card:not(.selected-card) {
+    border-style: dashed;
+    border-color: var(--accent-text);
+}
+
+.world-card.selected-card {
+    border-color: var(--accent);
+}
+
+.world-card.editing-card {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* The chip fills the card so every footer in a row lines up. */
+.world-card .category-chip {
+    flex: 1;
+    min-height: 96px;
+    border: 0;
+    border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.world-card .category-chip.selected {
+    background: var(--accent-gradient);
+}
+
+.world-card .category-chip:active {
+    transform: none;
+    filter: brightness(0.96);
+}
+
+/* With a tag on the top row, the name no longer shares a line with the check badge. */
+.world-tag ~ strong {
+    padding-right: 0;
+}
+
+.world-tag {
+    align-self: flex-start;
+    margin-bottom: auto;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--text);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.category-chip.selected .world-tag {
+    background: var(--on-accent);
+    color: #ffffff;
+}
+
+.card-actions {
+    display: flex;
+    border-top: 1px solid var(--line);
+}
+
+.card-action {
+    --icon-size: 16px;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 6px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.card-action + .card-action {
+    border-left: 1px solid var(--line);
+}
+
+.card-action:first-child {
+    border-bottom-left-radius: calc(var(--card-radius) - 1px);
+}
+
+.card-action:last-child {
+    border-bottom-right-radius: calc(var(--card-radius) - 1px);
+}
+
+.card-action:hover {
+    background: var(--surface-3);
+}
+
+/* Keep the focus ring inside the card so neighbouring cards don't clip it. */
+.card-action:focus-visible {
+    outline-offset: -3px;
+}
+
+.card-action.danger {
+    color: var(--danger);
+}
+
+.card-action.confirm {
+    background: color-mix(in srgb, var(--danger) 16%, transparent);
+}

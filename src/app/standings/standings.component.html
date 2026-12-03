@@ -1,90 +1,98 @@
-<section class="standings-view">
-    <div class="standings-header">
-        <button class="back-btn" (click)="back()" type="button">← Home</button>
-        <h1>Leaderboards</h1>
-    </div>
-
-    <div class="standings-grid">
-        <section class="scoreboard-card imposter-board">
-            <div class="board-header">
-                <h2>Imposter Game</h2>
-                @if (imposterLeader()) {
-                <div class="leader-badge">
-                    <span class="trophy">👑</span>
-                    <span>{{ imposterLeader()?.name }}</span>
-                </div>
-                }
-            </div>
-            <div class="score-list">
-                @for (entry of imposterBoard(); track entry.player.id) {
-                <div class="score-item">
-                    <span class="player-name">{{ entry.player.name }}</span>
-                    <span class="score-value">{{ entry.points }} pts</span>
-                </div>
-                } @empty {
-                <div class="empty-state">No scores yet</div>
-                }
-            </div>
-        </section>
-
-        <section class="scoreboard-card dumsharads-board">
-            <div class="board-header">
-                <h2>Dumsharads Game</h2>
-                @if (dumsharadsLeader()) {
-                <div class="leader-badge">
-                    <span class="trophy">👑</span>
-                    <span>{{ dumsharadsLeader()?.name }}</span>
-                </div>
-                }
-            </div>
-            <div class="score-list">
-                @for (entry of dumsharadsBoard(); track entry.player.id) {
-                <div class="score-item">
-                    <span class="player-name">{{ entry.player.name }}</span>
-                    <span class="score-value">{{ entry.points }} pts</span>
-                </div>
-                } @empty {
-                <div class="empty-state">No scores yet</div>
-                }
-            </div>
-        </section>
-    </div>
-
-    <section class="total-standings">
-        <div class="section-header">
-            <h2>Overall Rankings</h2>
+<section class="page page-enter">
+    <header class="page-header">
+        <div class="page-heading">
+            <p class="eyebrow">Leaderboard</p>
+            <h1 class="page-title">Scores <span aria-hidden="true">🏆</span></h1>
         </div>
-        <div class="rankings-table">
-            <div class="ranking-header">
-                <span>Rank</span>
-                <span>Player</span>
-                <span>Imposter</span>
-                <span>Dumsharads</span>
-                <span>Total</span>
-            </div>
-            @for (entry of allScores(); track entry.player.id; let idx = $index) {
-            <div class="ranking-row" [class.top-rank]="idx === 0">
-                <span class="rank">{{ idx + 1 }}</span>
-                <span class="player">{{ entry.player.name }}</span>
-                <span class="points">{{ entry.imposter }}</span>
-                <span class="points">{{ entry.dumsharads }}</span>
-                <span class="total">{{ entry.total }}</span>
-            </div>
+    </header>
+
+    <div class="split-layout">
+    <div class="split">
+    <div class="accent-card">
+        <div class="leader-panel ink-tile">
+            @if (leader(); as top) {
+            <p class="leader-kicker">Leading the night</p>
+            <p class="leader-name">{{ top.player.name }}</p>
+            <p class="leader-meta">{{ top.total }} pts · Imposter {{ top.imposter }} · Dumsharads {{ top.dumsharads }}</p>
+            } @else {
+            <p class="leader-kicker">No leader yet</p>
+            <p class="leader-name">Play a round</p>
+            <p class="leader-meta">Points from both games add up here.</p>
             }
+            <span class="leader-trophy" aria-hidden="true">👑</span>
         </div>
-    </section>
-
-    <!-- Clear Local Storage -->
-    <section class="clear-storage-section">
-        <div class="clear-storage-content">
+        <div class="game-totals">
             <div>
-                <h3>Game Data</h3>
-                <p>Clear all saved players and game scores from local storage.</p>
+                <span>Imposter</span>
+                <strong>{{ imposterTotal() }} pts</strong>
             </div>
-
-            <button class="clear-storage-btn" type="button" (click)="clearStorage()">
-                🗑️ Clear Game Data
-            </button>
+            <div>
+                <span>Dumsharads</span>
+                <strong>{{ dumsharadsTotal() }} pts</strong>
+            </div>
         </div>
-    </section>
+    </div>
+
+    </div>
+
+    <div class="split">
+    <h2 class="section-title" id="ranking-title">Overall ranking</h2>
+
+    <div class="card table-card">
+        <table class="score-table" aria-labelledby="ranking-title">
+            <thead>
+                <tr>
+                    <th scope="col" class="player-col">Player</th>
+                    <th scope="col">Imposter</th>
+                    <th scope="col">Dumsharads</th>
+                    <th scope="col">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (entry of allScores(); track entry.player.id; let idx = $index) {
+                <tr>
+                    <th scope="row" class="player-col">
+                        <span class="player-cell">
+                            <span class="avatar" [class.avatar-accent]="idx === 0 && entry.total > 0">
+                                <span class="visually-hidden">Rank </span>{{ idx + 1 }}
+                            </span>
+                            <span class="player-name">{{ entry.player.name }}</span>
+                        </span>
+                    </th>
+                    <td>{{ entry.imposter }}</td>
+                    <td>{{ entry.dumsharads }}</td>
+                    <td><span class="total-chip">{{ entry.total }}</span></td>
+                </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" class="player-col">All players</th>
+                    <td>{{ imposterTotal() }}</td>
+                    <td>{{ dumsharadsTotal() }}</td>
+                    <td>{{ imposterTotal() + dumsharadsTotal() }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <h2 class="section-title">Settings</h2>
+
+    <div class="card list-card">
+        <a class="list-row" routerLink="/player-select/imposter">
+            <span class="avatar"><app-icon name="users" /></span>
+            <span class="list-row-text"><strong>Edit players</strong></span>
+            <span class="chevron"><app-icon name="chevron" /></span>
+        </a>
+        <button class="list-row danger-row" type="button" (click)="clearStorage()">
+            <span class="avatar"><app-icon name="trash" /></span>
+            <span class="list-row-text">
+                <strong>Clear game data</strong>
+                <small>Removes saved players and scores</small>
+            </span>
+            <span class="chevron"><app-icon name="chevron" /></span>
+        </button>
+    </div>
+    </div>
+    </div>
 </section>

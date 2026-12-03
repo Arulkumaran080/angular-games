@@ -1,16 +1,23 @@
-<main class="app-shell">
-  <header class="topbar">
-    <a routerLink="/home" class="brand" aria-label="GameNight home">
-      <span class="brand-logo">🎮</span>
-      <span class="brand-text"><strong>GAMENIGHT</strong></span>
-    </a>
-    <div class="top-actions">
-      <button class="theme-toggle" type="button" (click)="toggleTheme()" title="Toggle theme"
-        [attr.aria-label]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
-        <span aria-hidden="true">{{ theme() === 'dark' ? '☼' : '◐' }}</span>
-      </button>
-    </div>
-  </header>
+<div class="backdrop" aria-hidden="true"></div>
 
-  <router-outlet></router-outlet>
-</main>
+<div class="app-shell">
+  <main class="app-main">
+    <router-outlet />
+  </main>
+</div>
+
+<nav class="tab-bar" aria-label="Main">
+  <a class="tab" routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <app-icon name="home" />
+    <span>Games</span>
+  </a>
+  <a class="tab" routerLink="/standings" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <app-icon name="trophy" />
+    <span>Scores</span>
+  </a>
+  <button class="tab" type="button" (click)="themeService.toggle()">
+    <app-icon [name]="themeService.theme() === 'dark' ? 'sun' : 'moon'" />
+    <span><span class="visually-hidden">Switch to </span>{{ themeService.theme() === 'dark' ? 'Light' : 'Dark'
+      }}<span class="visually-hidden"> theme</span></span>
+  </button>
+</nav>

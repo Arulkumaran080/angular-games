@@ -1,29 +1,14 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-
-type Theme = 'dark' | 'light';
-
-function readTheme(): Theme {
-  try {
-    return localStorage.getItem('party-theme') === 'light' ? 'light' : 'dark';
-  } catch {
-    return 'dark';
-  }
-}
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ThemeService } from './services/theme.service';
+import { IconComponent } from './shared/icon.component';
 
 @Component({
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
-  imports: [RouterLink, RouterOutlet],
-  host: { '[class.light-theme]': "theme() === 'light'" },
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, IconComponent],
 })
 export class App {
-  protected readonly theme = signal<Theme>(readTheme());
-
-  protected toggleTheme(): void {
-    const nextTheme = this.theme() === 'dark' ? 'light' : 'dark';
-    this.theme.set(nextTheme);
-    localStorage.setItem('party-theme', nextTheme);
-  }
+  protected readonly themeService = inject(ThemeService);
 }

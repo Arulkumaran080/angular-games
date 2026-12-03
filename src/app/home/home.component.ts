@@ -1,27 +1,23 @@
 import { Component, computed, inject } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
-import { Router } from '@angular/router';
-import { GameStateService, type Score } from '../services/game-state.service';
+import { Router, RouterLink } from '@angular/router';
+import { GameStateService } from '../services/game-state.service';
+import { scoreFor } from '../services/game-models';
+import { IconComponent } from '../shared/icon.component';
 
 interface GameCard {
-    id: string;
+    id: 'imposter' | 'dumsharads';
     title: string;
     description: string;
-    badge: string;
-    icon: string;
+    tag?: string;
     image: string;
-    route: string;
-}
-
-function highScore(scores: Score[]): number {
-    return scores.length === 0 ? 0 : Math.max(...scores.map((s) => s.points));
 }
 
 @Component({
     selector: 'app-home',
     templateUrl: './home.component.html',
     styleUrl: './home.component.css',
-    imports: [NgOptimizedImage],
+    imports: [NgOptimizedImage, RouterLink, IconComponent],
 })
 export class HomeComponent {
     private readonly router = inject(Router);
@@ -31,31 +27,35 @@ export class HomeComponent {
         {
             id: 'imposter',
             title: 'Imposter',
-            description: "Everyone knows the word. One person doesn't. Find the fake.",
-            badge: '01 / MAIN EVENT',
-            icon: '◉',
+            description: 'One player is faking it.',
+            tag: 'Hot',
             image: '/images/imposter.svg',
-            route: '/imposter',
         },
         {
             id: 'dumsharads',
             title: 'Dumsharads',
-            description: 'Pick a title, keep quiet, and let your acting do the talking.',
-            badge: '02 / ACT IT OUT',
-            icon: '✦',
+            description: 'Act it out, no words.',
             image: '/images/dumsharads.svg',
-            route: '/dumsharads',
         },
     ];
 
-    protected readonly imposterHighScore = computed(() => highScore(this.gameState.imposterScores()));
-    protected readonly dumsharadsHighScore = computed(() => highScore(this.gameState.dumsharadsScores()));
+    protected readonly playerCount = computed(() => this.gameState.players().length);
 
-    protected navigateToGame(gameId: string): void {
+    protected readonly leaders = computed(() =>
+        this.gameState
+            .players()
+            .map((player) => {
+                const imposter = scoreFor(this.gameState.imposterScores(), player.id);
+                const dumsharads = scoreFor(this.gameState.dumsharadsScores(), player.id);
+                return { player, imposter, dumsharads, total: imposter + dumsharads };
+            })
+            .sort((a, b) => b.total - a.total)
+            .slice(0, 3),
+    );
+
+    protected readonly hasScores = computed(() => this.leaders().some((entry) => entry.total > 0));
+
+    protected navigateToGame(gameId: GameCard['id']): void {
         this.router.navigate(['/player-select', gameId]);
-    }
-
-    protected viewScoreboard(): void {
-        this.router.navigate(['/standings']);
     }
 }

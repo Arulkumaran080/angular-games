@@ -1,5 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
+import { IconComponent } from '../shared/icon.component';
 import { type Player, parseValues, readCustomLists, scoreFor } from '../services/game-models';
 
 type DumsharadsSelectionType = 'movie' | 'song';
@@ -31,6 +33,7 @@ const dumsharadsCategories: DumsharadsCategory[] = [
     selector: 'app-dumsharads',
     templateUrl: './dumsharads.component.html',
     styleUrl: './dumsharads.component.css',
+    imports: [RouterLink, IconComponent],
 })
 export class DumsharadsComponent {
     protected readonly gameState = inject(GameStateService);

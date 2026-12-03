@@ -1,40 +1,57 @@
-<section class="player-select-panel">
-    <div class="panel-header">
-        <button class="back-btn" (click)="back()" type="button">← Back</button>
-        <h1>Select Your Players</h1>
-    </div>
+<section class="page page-enter">
+    <header class="page-header">
+        <button class="icon-btn" type="button" (click)="back()" aria-label="Back to games">
+            <app-icon name="back" />
+        </button>
+        <div class="page-heading">
+            <p class="eyebrow">{{ gameTitle() }}</p>
+            <h1 class="page-title">Who's playing?</h1>
+        </div>
+    </header>
 
-    <div class="panel-content">
-        <section class="player-setup">
-            <div class="setup-header">
-                <h2>Build Your Table</h2>
-                <span class="player-count">{{ gameState.players().length }} players</span>
+    <div class="split-layout">
+        <div class="split">
+            <div class="accent-card count-card">
+                <div class="count-inner">
+                    <div>
+                        <p class="count-label">Players at the table</p>
+                        <p class="count-value" aria-live="polite">{{ gameState.players().length }}</p>
+                        <p class="count-range">{{ minPlayers }} to {{ maxPlayers }} players</p>
+                    </div>
+                    <div class="count-actions">
+                        <button type="button" class="step-btn ink-tile"
+                            (click)="setPlayerCount(gameState.players().length - 1)"
+                            [disabled]="gameState.players().length <= minPlayers" aria-label="Remove a player">
+                            <app-icon name="minus" />
+                        </button>
+                        <button type="button" class="step-btn ink-tile"
+                            (click)="setPlayerCount(gameState.players().length + 1)"
+                            [disabled]="gameState.players().length >= maxPlayers" aria-label="Add a player">
+                            <app-icon name="plus" />
+                        </button>
+                    </div>
+                </div>
             </div>
+        </div>
 
-            <div class="player-stepper">
-                <button type="button" (click)="setPlayerCount(gameState.players().length - 1)"
-                    [disabled]="gameState.players().length <= minPlayers" class="stepper-btn"
-                    aria-label="Remove player">−</button>
-                <span class="stepper-value" aria-live="polite">{{ gameState.players().length }}</span>
-                <button type="button" (click)="setPlayerCount(gameState.players().length + 1)"
-                    [disabled]="gameState.players().length >= maxPlayers" class="stepper-btn"
-                    aria-label="Add player">+</button>
-            </div>
-
-            <div class="player-inputs">
+        <div class="split">
+            <h2 class="section-title">Names</h2>
+            <div class="card name-card">
                 @for (player of gameState.players(); track player.id; let idx = $index) {
-                <div class="player-input-row">
-                    <span class="player-idx">{{ idx + 1 }}</span>
+                <div class="name-row">
+                    <span class="avatar" aria-hidden="true">{{ idx + 1 }}</span>
                     <input type="text" [value]="player.name" (input)="updatePlayerName(idx, $event)"
                         (blur)="commitPlayerName(idx, $event)" [attr.aria-label]="'Player ' + (idx + 1) + ' name'"
-                        placeholder="Player name" class="player-name-input" />
+                        placeholder="Player name" autocomplete="off" enterkeyhint="next" maxlength="24" />
                 </div>
                 }
             </div>
-        </section>
+        </div>
+    </div>
 
-        <button type="button" (click)="startGame()" class="primary-btn">
-            Start {{ gameTitle() }} ➜
+    <div class="sticky-cta">
+        <button type="button" (click)="startGame()" class="primary-button">
+            <app-icon name="play" /> Start {{ gameTitle() }}
         </button>
     </div>
 </section>

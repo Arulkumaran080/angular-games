@@ -1,0 +1,15 @@
+{
+  "name": "GameNight",
+  "short_name": "GameNight",
+  "description": "Pass-the-phone party games: Imposter and Dumsharads.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08070d",
+  "theme_color": "#08070d",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

@@ -24,16 +24,16 @@ describe('App', () => {
   it('renders both party games on home', async () => {
     const harness = await RouterTestingHarness.create('/home');
     const text = (harness.routeNativeElement as HTMLElement).textContent;
-    expect(text).toContain('GameNight');
+    expect(text).toContain('Ready for game night?');
     expect(text).toContain('Imposter');
     expect(text).toContain('Dumsharads');
   });
 
   it('opens player setup from a game tile', async () => {
     const harness = await RouterTestingHarness.create('/home');
-    (harness.routeNativeElement!.querySelector('.game-imposter') as HTMLButtonElement).click();
+    (harness.routeNativeElement!.querySelector('.game-tile') as HTMLButtonElement).click();
     await harness.fixture.whenStable();
-    expect(harness.routeNativeElement!.textContent).toContain('Build Your Table');
+    expect(harness.routeNativeElement!.textContent).toContain("Who's playing?");
     expect(harness.routeNativeElement!.textContent).toContain('Start Imposter');
   });
 
