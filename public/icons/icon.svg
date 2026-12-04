@@ -1,9 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#f5a46c"/>
-  <rect x="96" y="96" width="320" height="320" rx="80" fill="#1c1c1e"/>
-  <circle cx="196" cy="196" r="30" fill="#f5a46c"/>
-  <circle cx="316" cy="196" r="30" fill="#f5a46c"/>
-  <circle cx="196" cy="316" r="30" fill="#f5a46c"/>
-  <circle cx="316" cy="316" r="30" fill="#f5a46c"/>
-  <circle cx="256" cy="256" r="30" fill="#f5a46c"/>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a1748"/>
+      <stop offset="0.55" stop-color="#140d24"/>
+      <stop offset="1" stop-color="#08070d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.75" r="0.6">
+      <stop offset="0" stop-color="#ff8150" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ff8150" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="die" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc396"/>
+      <stop offset="0.5" stop-color="#ffa766"/>
+      <stop offset="1" stop-color="#ff7d4d"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+
+  <!-- crescent moon and stars -->
+  <path d="M398 74a62 62 0 1 0 40 104 50 50 0 1 1-40-104Z" fill="#ffe7b8"/>
+  <path d="M120 92l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#ffffff" opacity="0.85"/>
+  <circle cx="300" cy="70" r="5" fill="#ffffff" opacity="0.6"/>
+
+  <g transform="translate(0 -18)">
+  <!-- playing card behind -->
+  <g transform="rotate(14 330 300)">
+    <rect x="252" y="170" width="160" height="224" rx="22" fill="#fffdf8"/>
+    <path d="M332 252c-22-26-52-8-38 18 8 15 38 34 38 34s30-19 38-34c14-26-16-44-38-18Z" fill="#e0405a"/>
+    <text x="270" y="208" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#e0405a">A</text>
+  </g>
+
+  <!-- die in front -->
+  <g transform="rotate(-12 196 322)">
+    <rect x="86" y="212" width="220" height="220" rx="48" fill="#5c2a12" opacity="0.35" transform="translate(6 12)"/>
+    <rect x="86" y="212" width="220" height="220" rx="48" fill="url(#die)"/>
+    <rect x="86" y="212" width="220" height="220" rx="48" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4"/>
+    <g fill="#1d0f06">
+      <circle cx="140" cy="266" r="20"/>
+      <circle cx="252" cy="266" r="20"/>
+      <circle cx="196" cy="322" r="20"/>
+      <circle cx="140" cy="378" r="20"/>
+      <circle cx="252" cy="378" r="20"/>
+    </g>
+  </g>
+  </g>
 </svg>

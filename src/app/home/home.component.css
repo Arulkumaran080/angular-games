@@ -17,18 +17,11 @@
 }
 
 .brand-mark {
-    display: grid;
-    place-items: center;
     width: 52px;
     height: 52px;
     flex: 0 0 auto;
-    border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background: var(--glass);
+    border-radius: 14px;
     box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    font-size: 1.6rem;
 }
 
 /* ---------- Game tiles inside the orange card ---------- */
