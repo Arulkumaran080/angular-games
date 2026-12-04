@@ -39,8 +39,8 @@ export class StandingsComponent {
 
     protected clearStorage(): void {
         const confirmed = window.confirm(
-            'Are you sure you want to clear all players and game scores? This action cannot be undone.',
+            'Clear ALL saved game data on this device? Players, scores, Rummy points and custom lists will be removed. This cannot be undone.',
         );
-        if (confirmed) this.gameState.resetAll();
+        if (confirmed) this.gameState.clearAllData();
     }
 }

@@ -16,12 +16,12 @@
                     <div>
                         <p class="count-label">Players at the table</p>
                         <p class="count-value" aria-live="polite">{{ gameState.players().length }}</p>
-                        <p class="count-range">{{ minPlayers }} to {{ maxPlayers }} players</p>
+                        <p class="count-range">{{ minPlayers() }} to {{ maxPlayers }} players</p>
                     </div>
                     <div class="count-actions">
                         <button type="button" class="step-btn ink-tile"
                             (click)="setPlayerCount(gameState.players().length - 1)"
-                            [disabled]="gameState.players().length <= minPlayers" aria-label="Remove a player">
+                            [disabled]="gameState.players().length <= minPlayers()" aria-label="Remove a player">
                             <app-icon name="minus" />
                         </button>
                         <button type="button" class="step-btn ink-tile"

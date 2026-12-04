@@ -9,6 +9,7 @@ export const routes: Routes = [
     },
     { path: 'imposter', loadComponent: () => import('./imposter/imposter.component').then((m) => m.ImposterComponent) },
     { path: 'dumsharads', loadComponent: () => import('./dumsharads/dumsharads.component').then((m) => m.DumsharadsComponent) },
+    { path: 'rummy', loadComponent: () => import('./rummy/rummy.component').then((m) => m.RummyComponent) },
     { path: 'standings', loadComponent: () => import('./standings/standings.component').then((m) => m.StandingsComponent) },
     { path: '**', redirectTo: 'home' },
 ];

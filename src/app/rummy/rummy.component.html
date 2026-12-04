@@ -1,0 +1,206 @@
+<section class="page page-enter">
+    <header class="page-header">
+        <a class="icon-btn" routerLink="/home" aria-label="Back to games">
+            <app-icon name="back" />
+        </a>
+        <div class="page-heading">
+            <p class="eyebrow">Rummy · {{ game() ? outAtLabel(game()!.rules.outAt) : 'Setup' }}</p>
+            <h1 class="page-title">Count the <em>cards.</em></h1>
+        </div>
+    </header>
+
+    @if (game(); as current) {
+    @if (entryForm(); as form) {
+    <div class="entry-stage">
+        <app-rummy-round-entry [players]="form.players" [rules]="current.rules" [roundNumber]="form.number"
+            [initial]="form.entries" [editing]="form.index !== null" (saved)="saveEntry($event)" (cancelled)="closeEntry()" />
+    </div>
+    } @else {
+    <div class="play-stack">
+        @if (winner(); as champ) {
+        <div class="result-word" role="status">
+            <small>LAST ONE IN</small>
+            <strong>{{ champ.player.name }} wins!</strong>
+        </div>
+        } @else if (lastRoundSummary()) {
+        <p class="success-message" role="status">{{ lastRoundSummary() }}</p>
+        }
+
+        <section class="panel points-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="panel-index">POINTS TABLE</p>
+                    <h2 id="points-title" tabindex="-1">{{ current.rounds.length }} {{ current.rounds.length === 1 ? 'deal' : 'deals' }}</h2>
+                </div>
+                <strong class="leader-label">{{ outAtLabel(current.rules.outAt) }}</strong>
+            </div>
+
+            <div class="table-scroll" role="region" aria-labelledby="points-title" tabindex="0">
+                <table class="points-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="deal-col">Deal</th>
+                            @for (standing of table(); track standing.player.id) {
+                            <th scope="col" [class.out]="standing.eliminated">{{ standing.player.name }}</th>
+                            }
+                            <th scope="col" class="action-col"><span class="visually-hidden">Edit</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (round of current.rounds; track $index; let r = $index) {
+                        <tr>
+                            <th scope="row" class="deal-col">{{ r + 1 }}</th>
+                            @for (standing of table(); track standing.player.id) {
+                            @let entry = entryFor(r, standing.player.id);
+                            <td>
+                                @if (entry) {
+                                <span [class.won]="entry.kind === 'won'">{{ entry.kind === 'won' ? 'Won' : entry.points }}</span>
+                                @if (entry.kind !== 'won' && entry.kind !== 'count') {
+                                <small>{{ entryLabels[entry.kind] }}</small>
+                                }
+                                } @else {
+                                <span aria-hidden="true">–</span><span class="visually-hidden">Did not play</span>
+                                }
+                            </td>
+                            }
+                            <td class="action-col">
+                                <button class="row-edit" type="button" (click)="editRound(r)" [attr.aria-label]="'Edit deal ' + (r + 1)">
+                                    <app-icon name="edit" />
+                                </button>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td class="empty-cell" [attr.colspan]="table().length + 2">No deals yet. Add points after the first deal.</td>
+                        </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <th scope="row" class="deal-col">Total</th>
+                            @for (standing of table(); track standing.player.id) {
+                            <td><span [class.leader]="standing.player.id === leaderId()">{{ standing.total }}</span></td>
+                            }
+                            <td class="action-col"></td>
+                        </tr>
+                        @if (hasLimit()) {
+                        <tr class="status-row">
+                            <th scope="row" class="deal-col">Status</th>
+                            @for (standing of table(); track standing.player.id) {
+                            <td>
+                                @if (standing.canRejoin) {
+                                <button class="mini-button" type="button" (click)="rejoin(standing)"
+                                    [attr.aria-label]="'Rejoin ' + standing.player.name">Rejoin</button>
+                                } @else if (standing.eliminated) {
+                                <span class="out-label">Out</span>
+                                } @else {
+                                {{ toGo(standing) }} to go
+                                }
+                            </td>
+                            }
+                            <td class="action-col"></td>
+                        </tr>
+                        }
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <div class="play-actions">
+            @if (!winner()) {
+            <button class="primary-button" type="button" (click)="addPoints()">
+                <app-icon name="plus" /> Add points · deal {{ roundNumber() }}
+            </button>
+            } @else {
+            <button class="primary-button" type="button" (click)="newGame()">
+                <app-icon name="play" /> New game
+            </button>
+            }
+
+            @if (current.rounds.length || current.rejoins.length) {
+            <button class="text-button" type="button" (click)="undo()">
+                <app-icon name="restore" /> Undo last {{ current.rejoins.at(-1)?.afterRound === current.rounds.length ? 'rejoin' : 'deal' }}
+            </button>
+            }
+
+            <details class="custom-box">
+                <summary>Out at: {{ current.rules.outAt ?? 'No limit' }}</summary>
+                <app-out-at-picker [outAt]="current.rules.outAt" (outAtChange)="changeOutAt($event)" label="Change out at"
+                    inputId="play-out-at-custom" />
+            </details>
+
+            <app-rummy-rules-guide [rules]="current.rules" />
+
+            <div class="link-row">
+                @if (current.rounds.length) {
+                <button class="danger-link" type="button" (click)="clearPoints()">Clear points</button>
+                }
+                <button class="danger-link" type="button" (click)="newGame()">New game</button>
+                <button class="danger-link" type="button" (click)="clearAllData()">Clear all saved data</button>
+            </div>
+        </div>
+    </div>
+    }
+    } @else {
+    <div class="split-layout">
+        <div class="split">
+            <section class="panel">
+                <h2 id="out-at-title">Out at</h2>
+                <p class="section-blurb">Each player is out when their own total reaches this. Pick No limit to just keep adding points.</p>
+                <app-out-at-picker [(outAt)]="outAt" />
+
+                <details class="custom-box">
+                    <summary>House rules</summary>
+                    <div class="rule-grid">
+                        <div>
+                            <label class="field-label" for="rule-first-drop">First drop</label>
+                            <input id="rule-first-drop" type="number" inputmode="numeric" min="0" [value]="rules().firstDrop"
+                                (change)="setRule('firstDrop', $event)" />
+                        </div>
+                        <div>
+                            <label class="field-label" for="rule-middle-drop">Middle drop</label>
+                            <input id="rule-middle-drop" type="number" inputmode="numeric" min="0" [value]="rules().middleDrop"
+                                (change)="setRule('middleDrop', $event)" />
+                        </div>
+                        <div>
+                            <label class="field-label" for="rule-max">Full count / wrong show</label>
+                            <input id="rule-max" type="number" inputmode="numeric" min="0" [value]="rules().maxPoints"
+                                (change)="setRule('maxPoints', $event)" />
+                        </div>
+                    </div>
+                </details>
+            </section>
+
+            <app-rummy-rules-guide [rules]="rules()" />
+        </div>
+
+        <div class="split">
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="panel-index">{{ seatedIds().length }} OF {{ maxSeats }} SEATS</p>
+                        <h2>Who's at the table?</h2>
+                    </div>
+                    <a class="mini-button edit-link" routerLink="/player-select/rummy">Edit players</a>
+                </div>
+                <p class="section-blurb">Rummy is for {{ minSeats }} to {{ maxSeats }} players.</p>
+                <div class="category-grid seat-grid">
+                    @for (player of players(); track player.id) {
+                    <button class="category-chip" type="button" [class.selected]="seatedIds().includes(player.id)"
+                        [attr.aria-pressed]="seatedIds().includes(player.id)" (click)="toggleSeat(player.id)"
+                        [disabled]="!seatedIds().includes(player.id) && seatedIds().length >= maxSeats">
+                        <strong>{{ player.name }}</strong>
+                        <span class="check" aria-hidden="true">{{ seatedIds().includes(player.id) ? '✓' : '+' }}</span>
+                    </button>
+                    }
+                </div>
+            </section>
+
+            <button class="primary-button" type="button" [disabled]="!canStart()" (click)="start()">
+                <app-icon name="play" /> Start Rummy
+            </button>
+            <button class="danger-link" type="button" (click)="clearAllData()">Clear all saved data</button>
+        </div>
+    </div>
+    }
+</section>

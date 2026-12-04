@@ -6,7 +6,7 @@ import { scoreFor } from '../services/game-models';
 import { IconComponent } from '../shared/icon.component';
 
 interface GameCard {
-    id: 'imposter' | 'dumsharads';
+    id: 'imposter' | 'dumsharads' | 'rummy';
     title: string;
     description: string;
     tag?: string;
@@ -36,6 +36,13 @@ export class HomeComponent {
             title: 'Dumsharads',
             description: 'Act it out, no words.',
             image: 'images/dumsharads.svg',
+        },
+        {
+            id: 'rummy',
+            title: 'Rummy',
+            description: 'Score keeper with every rule.',
+            tag: 'New',
+            image: 'images/rummy.svg',
         },
     ];
 

@@ -1,0 +1,196 @@
+:host {
+    display: block;
+}
+
+.panel > h2 {
+    margin-bottom: 14px;
+}
+
+.seat-grid .category-chip {
+    min-height: 60px;
+    justify-content: center;
+}
+
+.seat-grid .category-chip:disabled {
+    opacity: 0.5;
+}
+
+.edit-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.rule-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+}
+
+.rule-grid .field-label {
+    margin-top: 10px;
+    min-height: 2.4em;
+    display: flex;
+    align-items: flex-end;
+}
+
+/* ---------- Play ---------- */
+
+.play-stack,
+.play-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.entry-stage {
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.points-panel {
+    padding-inline: 12px;
+}
+
+.points-panel h2:focus {
+    outline: none;
+}
+
+.table-scroll {
+    overflow-x: auto;
+    border-radius: 14px;
+}
+
+.points-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.points-table th,
+.points-table td {
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+.points-table thead th {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.points-table thead th.out {
+    text-decoration: line-through;
+}
+
+/* Deal number column stays put while the player columns scroll. */
+.deal-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 1%;
+    padding-inline: 8px 10px;
+    background: var(--bg);
+    color: var(--muted);
+    font-weight: 800;
+    text-align: left;
+}
+
+.action-col {
+    width: 1%;
+}
+
+.points-table td small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.7rem;
+}
+
+.points-table .won {
+    color: var(--success);
+    font-weight: 800;
+}
+
+.row-edit {
+    --icon-size: 18px;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--text);
+}
+
+.empty-cell {
+    padding: 22px 8px !important;
+    color: var(--muted);
+    white-space: normal !important;
+}
+
+.total-row th,
+.total-row td {
+    border-bottom: 0;
+    border-top: 2px solid var(--glass-border);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.total-row .leader {
+    display: inline-block;
+    min-width: 40px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-gradient);
+    color: var(--on-accent);
+}
+
+.status-row td {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.status-row th,
+.status-row td {
+    border-bottom: 0;
+}
+
+.out-label {
+    color: var(--danger);
+}
+
+@media (min-width: 700px) {
+    .play-stack {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+        align-items: start;
+    }
+
+    .play-stack > .result-word,
+    .play-stack > .success-message,
+    .points-panel {
+        grid-column: 1;
+    }
+
+    .play-actions {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+}
+
+.link-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}

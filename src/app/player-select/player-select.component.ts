@@ -3,10 +3,11 @@ import { Router } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
 import { IconComponent } from '../shared/icon.component';
 
-type GameId = 'imposter' | 'dumsharads';
+type GameId = 'imposter' | 'dumsharads' | 'rummy';
 
-const gameTitles: Record<GameId, string> = { imposter: 'Imposter', dumsharads: 'Dumsharads' };
-const MIN_PLAYERS = 3;
+const gameTitles: Record<GameId, string> = { imposter: 'Imposter', dumsharads: 'Dumsharads', rummy: 'Rummy' };
+/** Rummy can be played heads-up; the party games need at least three. */
+const minPlayersFor: Record<GameId, number> = { imposter: 3, dumsharads: 3, rummy: 2 };
 const MAX_PLAYERS = 12;
 
 @Component({
@@ -22,13 +23,16 @@ export class PlayerSelectComponent {
     /** Bound from the `:gameId` route param via `withComponentInputBinding()`. */
     readonly gameId = input<string>('imposter');
 
-    protected readonly validGameId = computed<GameId>(() => (this.gameId() === 'dumsharads' ? 'dumsharads' : 'imposter'));
+    protected readonly validGameId = computed<GameId>(() => {
+        const id = this.gameId();
+        return id === 'dumsharads' || id === 'rummy' ? id : 'imposter';
+    });
     protected readonly gameTitle = computed(() => gameTitles[this.validGameId()]);
-    protected readonly minPlayers = MIN_PLAYERS;
+    protected readonly minPlayers = computed(() => minPlayersFor[this.validGameId()]);
     protected readonly maxPlayers = MAX_PLAYERS;
 
     protected setPlayerCount(count: number): void {
-        const newCount = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, count));
+        const newCount = Math.max(this.minPlayers(), Math.min(MAX_PLAYERS, count));
         const newPlayers = [...this.gameState.players()];
 
         while (newPlayers.length < newCount) {

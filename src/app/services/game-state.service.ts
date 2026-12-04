@@ -45,12 +45,15 @@ export class GameStateService {
         return Math.max(0, ...allIds) + 1;
     }
 
-    resetAll(): void {
-        localStorage.removeItem('players');
-        localStorage.removeItem('imposter-scores');
-        localStorage.removeItem('dumsharads-scores');
-        this.players.set(defaultPlayers);
-        this.imposterScores.set([]);
-        this.dumsharadsScores.set([]);
+    /**
+     * Removes every saved item on this device (players, scores, Rummy points, custom lists)
+     * except the theme, then reloads so every game starts fresh.
+     */
+    clearAllData(): void {
+        const keep = new Set(['party-theme']);
+        for (const key of Object.keys(localStorage)) {
+            if (!keep.has(key)) localStorage.removeItem(key);
+        }
+        location.reload();
     }
 }
