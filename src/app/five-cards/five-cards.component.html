@@ -1,0 +1,84 @@
+<section class="page page-enter">
+    <header class="page-header">
+        <a class="icon-btn" routerLink="/home" aria-label="Back to games">
+            <app-icon name="back" />
+        </a>
+        <div class="page-heading">
+            <p class="eyebrow">Five Cards · {{ game() ? 'Points table' : 'Setup' }}</p>
+            <h1 class="page-title">Keep it <em>low.</em></h1>
+        </div>
+    </header>
+
+    @if (game(); as current) {
+    @if (entryForm(); as form) {
+    <div class="entry-stage">
+        <app-five-cards-round-entry [players]="seated()" [roundNumber]="form.number" [initial]="form.round"
+            [editing]="form.index !== null" (saved)="saveEntry($event)" (cancelled)="closeEntry()" />
+    </div>
+    } @else {
+    <div class="play-stack">
+        @if (lastRoundSummary()) {
+        <p class="success-message" role="status">{{ lastRoundSummary() }}</p>
+        }
+
+        <app-five-cards-points-table [players]="seated()" [rounds]="current.rounds" (edit)="editRound($event)" />
+
+        <div class="play-actions">
+            <button class="primary-button" type="button" (click)="addPoints()">
+                <app-icon name="plus" /> Add points · round {{ nextRound() }}
+            </button>
+
+            @if (current.rounds.length) {
+            <button class="text-button" type="button" (click)="undo()">
+                <app-icon name="restore" /> Undo last round
+            </button>
+            }
+
+            <app-five-cards-rules />
+
+            <div class="link-row">
+                @if (current.rounds.length) {
+                <button class="danger-link" type="button" (click)="clearPoints()">Clear points</button>
+                }
+                <button class="danger-link" type="button" (click)="newGame()">New game</button>
+                <button class="danger-link" type="button" (click)="clearAllData()">Clear all saved data</button>
+            </div>
+        </div>
+    </div>
+    }
+    } @else {
+    <div class="split-layout">
+        <div class="split">
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="panel-index">{{ seatedIds().length }} OF {{ maxPlayers }} SEATS</p>
+                        <h2>Who's playing?</h2>
+                    </div>
+                    <a class="mini-button edit-link" routerLink="/player-select/five-cards">Edit players</a>
+                </div>
+                <p class="section-blurb">Five Cards is for {{ minPlayers }} to {{ maxPlayers }} players.</p>
+                <div class="category-grid seat-grid">
+                    @for (player of players(); track player.id) {
+                    <button class="category-chip" type="button" [class.selected]="seatedIds().includes(player.id)"
+                        [attr.aria-pressed]="seatedIds().includes(player.id)" (click)="toggleSeat(player.id)"
+                        [disabled]="!seatedIds().includes(player.id) && seatedIds().length >= maxPlayers">
+                        <strong>{{ player.name }}</strong>
+                        <span class="check" aria-hidden="true">{{ seatedIds().includes(player.id) ? '✓' : '+' }}</span>
+                    </button>
+                    }
+                </div>
+            </section>
+
+            <button class="primary-button" type="button" [disabled]="!canStart()" (click)="start()">
+                <app-icon name="play" /> Start Five Cards
+            </button>
+            <button class="danger-link" type="button" (click)="clearAllData()">Clear all saved data</button>
+        </div>
+
+        <div class="split">
+            <app-five-cards-rules [open]="true" />
+        </div>
+    </div>
+    }
+</section>

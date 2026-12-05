@@ -1,0 +1,57 @@
+:host {
+    display: block;
+}
+
+.seat-grid .category-chip {
+    min-height: 60px;
+    justify-content: center;
+}
+
+.seat-grid .category-chip:disabled {
+    opacity: 0.5;
+}
+
+.edit-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.play-stack,
+.play-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.entry-stage {
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.link-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@media (min-width: 700px) {
+    .play-stack {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+        align-items: start;
+    }
+
+    .play-stack > .success-message,
+    app-five-cards-points-table {
+        grid-column: 1;
+    }
+
+    .play-actions {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+}
