@@ -1,7 +1,8 @@
 import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
 import { IconComponent } from '../shared/icon.component';
+import { GameFrameComponent } from '../shared/game-frame.component';
 import { type Player, scoreFor, shuffle } from '../services/game-models';
 import { ImposterWordsService } from './imposter-words.service';
 import { WordWorldPickerComponent } from './word-world-picker.component';
@@ -15,7 +16,7 @@ interface CaughtImposter { id: number; votesAgainst: number; }
     selector: 'app-imposter',
     templateUrl: './imposter.component.html',
     styleUrl: './imposter.component.css',
-    imports: [RouterLink, IconComponent, WordWorldPickerComponent, ImposterRulesComponent],
+    imports: [IconComponent, WordWorldPickerComponent, ImposterRulesComponent, GameFrameComponent],
 })
 export class ImposterComponent {
     protected readonly gameState = inject(GameStateService);

@@ -1,13 +1,5 @@
 <section class="page page-enter">
-    <header class="page-header">
-        <a class="icon-btn" routerLink="/home" aria-label="Back to games">
-            <app-icon name="back" />
-        </a>
-        <div class="page-heading">
-            <p class="eyebrow">Rummy · {{ game() ? outAtLabel(game()!.rules.outAt) : 'Setup' }}</p>
-            <h1 class="page-title">Count the <em>cards.</em></h1>
-        </div>
-    </header>
+    <app-game-frame gameId="rummy" name="Rummy" tagline="Count the cards." [status]="game() ? outAtLabel(game()!.rules.outAt) : 'Setup'" kind="Score keeper">
 
     @if (game(); as current) {
     @if (entryForm(); as form) {
@@ -203,4 +195,5 @@
         </div>
     </div>
     }
+    </app-game-frame>
 </section>

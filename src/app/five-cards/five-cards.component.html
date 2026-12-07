@@ -1,13 +1,5 @@
 <section class="page page-enter">
-    <header class="page-header">
-        <a class="icon-btn" routerLink="/home" aria-label="Back to games">
-            <app-icon name="back" />
-        </a>
-        <div class="page-heading">
-            <p class="eyebrow">Five Cards · {{ game() ? 'Points table' : 'Setup' }}</p>
-            <h1 class="page-title">Keep it <em>low.</em></h1>
-        </div>
-    </header>
+    <app-game-frame gameId="five-cards" name="Five Cards" tagline="Keep it low." [status]="game() ? 'Points table' : 'Setup'" kind="Score keeper">
 
     @if (game(); as current) {
     @if (entryForm(); as form) {
@@ -81,4 +73,5 @@
         </div>
     </div>
     }
+    </app-game-frame>
 </section>

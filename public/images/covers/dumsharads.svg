@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+    <g id="spark"><path d="M0 -8 C1 -2 2 -1 8 0 C2 1 1 2 0 8 C-1 2 -2 1 -8 0 C-2 -1 -1 -2 0 -8 Z" fill="#fff"/></g>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a0f3c"/><stop offset="1" stop-color="#1a0618"/>
+    </linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f0d2c"/><stop offset="0.5" stop-color="#e0294f"/><stop offset="1" stop-color="#8f0d2c"/>
+    </linearGradient>
+    <linearGradient id="titleFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffc21a"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="0.7"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="stripes" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="8" fill="#151018"/><rect y="8" width="16" height="8" fill="#f5f2ea"/>
+    </pattern>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)"/>
+  <circle cx="150" cy="250" r="140" fill="#ff7a2e" opacity="0.35" filter="url(#soft)"/>
+  <ellipse cx="150" cy="362" rx="110" ry="26" fill="url(#spot)"/>
+  <polygon points="120,120 180,120 260,370 40,370" fill="#fff3c4" opacity="0.12"/>
+    <rect x="0" y="0" width="16" height="400" fill="url(#curtain)"/>
+    <rect x="16" y="0" width="16" height="400" fill="url(#curtain)"/>
+    <rect x="32" y="0" width="16" height="400" fill="url(#curtain)"/>
+    <rect x="48" y="0" width="16" height="400" fill="url(#curtain)"/>
+    <rect x="284" y="0" width="16" height="400" fill="url(#curtain)"/>
+    <rect x="268" y="0" width="16" height="400" fill="url(#curtain)"/>
+    <rect x="252" y="0" width="16" height="400" fill="url(#curtain)"/>
+    <rect x="236" y="0" width="16" height="400" fill="url(#curtain)"/>
+  <path d="M0 0 H300 V22 Q225 44 150 26 Q75 44 0 22 Z" fill="#b5153b"/>
+  <g filter="url(#glow)" opacity="0.8"><circle cx="22" cy="112" r="3.5" fill="#ffe27a"/><circle cx="45" cy="112" r="3.5" fill="#ffe27a"/><circle cx="68" cy="112" r="3.5" fill="#ffe27a"/><circle cx="91" cy="112" r="3.5" fill="#ffe27a"/><circle cx="114" cy="112" r="3.5" fill="#ffe27a"/><circle cx="137" cy="112" r="3.5" fill="#ffe27a"/><circle cx="160" cy="112" r="3.5" fill="#ffe27a"/><circle cx="183" cy="112" r="3.5" fill="#ffe27a"/><circle cx="206" cy="112" r="3.5" fill="#ffe27a"/><circle cx="229" cy="112" r="3.5" fill="#ffe27a"/><circle cx="252" cy="112" r="3.5" fill="#ffe27a"/><circle cx="275" cy="112" r="3.5" fill="#ffe27a"/></g>
+  <circle cx="22" cy="112" r="3.5" fill="#ffe27a"/><circle cx="45" cy="112" r="3.5" fill="#ffe27a"/><circle cx="68" cy="112" r="3.5" fill="#ffe27a"/><circle cx="91" cy="112" r="3.5" fill="#ffe27a"/><circle cx="114" cy="112" r="3.5" fill="#ffe27a"/><circle cx="137" cy="112" r="3.5" fill="#ffe27a"/><circle cx="160" cy="112" r="3.5" fill="#ffe27a"/><circle cx="183" cy="112" r="3.5" fill="#ffe27a"/><circle cx="206" cy="112" r="3.5" fill="#ffe27a"/><circle cx="229" cy="112" r="3.5" fill="#ffe27a"/><circle cx="252" cy="112" r="3.5" fill="#ffe27a"/><circle cx="275" cy="112" r="3.5" fill="#ffe27a"/>
+  <!-- the mime, striking a pose -->
+  <g transform="translate(150 370)" filter="url(#shadow)">
+    <path d="M-30 0 L-22 -40 L22 -40 L30 0 Z" fill="#151018"/>
+    <rect x="-28" y="-112" width="56" height="76" rx="18" fill="url(#stripes)"/>
+    <path d="M-26 -100 C-60 -110 -70 -140 -64 -170" stroke="url(#stripes)" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <path d="M-26 -100 C-60 -110 -70 -140 -64 -170" stroke="#151018" stroke-width="16" stroke-linecap="round" fill="none" opacity="0.15"/>
+    <path d="M26 -96 C54 -90 70 -110 76 -132" stroke="#f5f2ea" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <circle cx="-64" cy="-176" r="11" fill="#ffffff"/>
+    <circle cx="77" cy="-138" r="11" fill="#ffffff"/>
+    <circle cx="0" cy="-140" r="30" fill="#ffffff"/>
+    <path d="M-30 -150 Q0 -190 30 -150 Z" fill="#151018"/>
+    <path d="M-30 -152 Q0 -166 30 -152" stroke="#e0294f" stroke-width="4" fill="none"/>
+    <ellipse cx="-10" cy="-140" rx="4" ry="5.5" fill="#151018"/><ellipse cx="10" cy="-140" rx="4" ry="5.5" fill="#151018"/>
+    <path d="M-11 -128 q11 9 22 0" stroke="#e0294f" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M-16 -148 v8 M16 -148 v8" stroke="#151018" stroke-width="2"/>
+  </g>
+  <!-- film clapper + music note -->
+  <g transform="translate(62 196) rotate(-14)" filter="url(#shadow)">
+    <rect x="-28" y="-6" width="56" height="40" rx="5" fill="#1d1a24"/>
+    <path d="M-28 -18 h56 v12 h-56 z" fill="#f5f2ea"/>
+    <path d="M-20 -18 l8 12 M-4 -18 l8 12 M12 -18 l8 12" stroke="#1d1a24" stroke-width="5"/>
+    <path d="M-18 8 h36 M-18 18 h24" stroke="#f5f2ea" stroke-width="3" opacity="0.5"/>
+  </g>
+  <g transform="translate(238 202) rotate(12)" fill="#ffffff" filter="url(#shadow)">
+    <ellipse cx="-12" cy="22" rx="11" ry="8"/><ellipse cx="14" cy="16" rx="11" ry="8"/>
+    <path d="M-2 22 V-16 L24 -22 V16 h-4 V-12 L2 -7 V22 Z"/>
+  </g>
+  <use href="#spark" x="96" y="150" opacity="0.8"/>
+  <use href="#spark" x="216" y="280" opacity="0.6"/>
+  <text x="150" y="96" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="10" letter-spacing="3" fill="#ffe8a8" opacity="0.9">ACT IT OUT · NO WORDS</text>
+
+  <g filter="url(#shadow)">
+    <text x="150" y="72" text-anchor="middle" font-family="'Arial Black','Segoe UI Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="38" textLength="252" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#3a0418" stroke-width="7" stroke-linejoin="round">DUMSHARADS</text>
+    <text x="150" y="72" text-anchor="middle" font-family="'Arial Black','Segoe UI Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="38" textLength="252" lengthAdjust="spacingAndGlyphs" fill="url(#titleFill)">DUMSHARADS</text>
+  </g>
+
+  <rect width="300" height="400" fill="url(#vignette)"/>
+</svg>

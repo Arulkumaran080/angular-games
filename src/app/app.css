@@ -18,6 +18,24 @@
     background: var(--backdrop);
 }
 
+.status-scrim {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    height: var(--safe-top);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    pointer-events: none;
+}
+
+/* The status bar text stays white, so the light theme still needs a dark strip. */
+:host-context(.light-theme) .status-scrim {
+    background: #1b1712;
+}
+
 .app-shell {
     width: 100%;
     max-width: 560px;
@@ -36,7 +54,14 @@
     padding-bottom: var(--tabbar-space);
 }
 
-/* ---------- Floating glass tab bar ---------- */
+.defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* ---------- Floating tab bar ---------- */
 
 .tab-bar {
     /* Centred with left/right + auto margins (not a transform), so it can never widen the page. */
@@ -47,66 +72,83 @@
     bottom: calc(12px + var(--safe-bottom));
     z-index: 30;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 4px;
-    width: min(calc(100% - 40px), 380px);
-    padding: 6px;
+    width: min(calc(100% - 28px), 420px);
+    padding: 6px 10px;
     border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--bg) 35%, transparent);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--sheet) 82%, transparent);
     box-shadow:
         inset 0 1px 0 var(--glass-highlight),
-        inset 0 -1px 0 rgb(255 255 255 / 0.05),
-        0 20px 40px -14px rgb(0 0 0 / 0.55);
-    -webkit-backdrop-filter: blur(30px) saturate(200%);
-    backdrop-filter: blur(30px) saturate(200%);
+        0 24px 44px -14px rgb(0 0 0 / 0.8);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(140%);
 }
 
 .tab {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-height: 56px;
+    --icon-size: 26px;
+    --icon-stroke-width: 1.6;
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 58px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 20px;
     background: transparent;
     color: var(--muted);
-    font-size: 0.72rem;
-    font-weight: 700;
     text-decoration: none;
-    transition: color 0.25s ease, background 0.3s ease, transform 0.2s cubic-bezier(0.3, 1.4, 0.6, 1);
+    transition: color 0.25s ease, transform 0.2s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+
+.tab-bar {
+    transition: opacity 0.2s ease, transform 0.25s ease;
 }
 
 .tab:active {
-    transform: scale(0.92);
+    transform: scale(0.9);
 }
 
+/* The icon lives in another component, so it is coloured through a custom property. */
 .tab.active {
+    --icon-stroke: url(#nav-gradient);
     color: var(--accent-text);
-    background: var(--glass-strong);
-    box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
-/* Landscape phones: slimmer bar, icon and label side by side. */
+.tab.active app-icon {
+    filter: drop-shadow(0 2px 8px rgb(227 184 98 / 0.5));
+}
+
+/* Small glowing dot under the active tab. */
+.tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--accent-gradient);
+    box-shadow: 0 0 8px rgb(227 184 98 / 0.9);
+}
+
+/* Landscape phones: slimmer bar. */
 @media (orientation: landscape) and (max-height: 520px) {
     .tab-bar {
         bottom: calc(8px + var(--safe-bottom));
-        width: min(calc(100% - 40px), 420px);
-        padding: 4px;
+        padding: 4px 10px;
     }
 
     .tab {
-        flex-direction: row;
-        gap: 8px;
         min-height: 46px;
-        font-size: 0.8rem;
+    }
+
+    .tab.active::after {
+        bottom: 3px;
     }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .tab-bar {
-        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        background: color-mix(in srgb, var(--sheet) 96%, transparent);
     }
 }

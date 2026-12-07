@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-export type IconName = 'home' | 'trophy' | 'sun' | 'moon' | 'back' | 'chevron' | 'users' | 'plus' | 'minus' | 'trash' | 'play' | 'edit' | 'restore';
+export type IconName = 'home' | 'trophy' | 'sun' | 'moon' | 'back' | 'chevron' | 'users' | 'plus' | 'minus' | 'trash' | 'play' | 'edit' | 'restore' | 'mic' | 'stop';
 
 /** Decorative line icon. Always pair it with visible text or an aria-label on the parent control. */
 @Component({
@@ -49,6 +49,13 @@ export type IconName = 'home' | 'trophy' | 'sun' | 'moon' | 'back' | 'chevron' |
                 @case ('edit') {
                     <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
                     <path d="m13.5 6.5 4 4" />
+                }
+                @case ('mic') {
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7" />
+                }
+                @case ('stop') {
+                    <rect x="6" y="6" width="12" height="12" rx="2.5" />
                 }
                 @case ('restore') {
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />

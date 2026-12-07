@@ -1,66 +1,95 @@
-<section class="page page-enter">
-    <header class="home-header">
-        <div>
-            <p class="greeting">Hi there <span aria-hidden="true">👋</span></p>
-            <h1 class="page-title">Ready for game night?</h1>
+<section class="page page-enter home">
+    <header class="profile-bar">
+        <img class="profile-avatar" ngSrc="icons/icon.svg" width="52" height="52" alt="" />
+        <div class="profile-text">
+            <p class="profile-name">Hi there <span aria-hidden="true">👋</span></p>
+            <p class="profile-sub">{{ playerCount() }} players ready to play</p>
         </div>
-        <img class="brand-mark" ngSrc="icons/icon.svg" width="52" height="52" alt="" />
+        <a class="icon-btn ghost-btn" routerLink="/player-select" aria-label="Edit players">
+            <app-icon name="users" />
+        </a>
     </header>
 
     <div class="split-layout">
-        <div class="split">
-            <div class="accent-card">
-                <div class="game-grid">
-                    @for (game of games; track game.id) {
-                    <button class="game-tile ink-tile" type="button" (click)="navigateToGame(game.id)">
-                        <span class="tile-art">
-                            <img [ngSrc]="game.image" fill priority alt="" />
-                        </span>
-                        <span class="tile-label">
-                            <strong>{{ game.title }}</strong>
-                            @if (game.tag) {
-                            <span class="badge">{{ game.tag }}</span>
-                            }
-                        </span>
-                        <span class="tile-desc">{{ game.description }}</span>
-                    </button>
-                    }
-                </div>
-
-                <a class="players-pill ink-tile" routerLink="/player-select/imposter">
-                    <app-icon name="users" />
-                    <span class="players-pill-text">Who's playing?</span>
-                    <span class="count-chip">{{ playerCount() }} players <app-icon name="chevron" /></span>
+        <div class="sheet split">
+            <div class="brand-row">
+                <h1 class="brand"><strong>GameNight</strong>&nbsp;<em>Arcade</em></h1>
+                <a class="icon-btn ghost-btn" routerLink="/standings" aria-label="Scores">
+                    <app-icon name="trophy" />
                 </a>
             </div>
+
+            <ul class="hero-rail" aria-label="Featured games">
+                @for (game of featured; track game.id; let first = $first) {
+                <li>
+                    <button type="button" class="hero-card" [style.--tint]="game.tint" (click)="navigateToGame(game.id)">
+                        <span class="hero-glow" aria-hidden="true"></span>
+                        <span class="hero-cover">
+                            <img [ngSrc]="game.cover" fill [priority]="first" alt="" />
+                        </span>
+                        <span class="hero-text">
+                            <strong class="hero-title">{{ game.title }}</strong>
+                            <span class="hero-sub">{{ game.description }}</span>
+                            <span class="price-pill">
+                                <span class="pill-tag">{{ game.tag }}</span>
+                                <span class="pill-info">{{ game.players }} players</span>
+                            </span>
+                        </span>
+                    </button>
+                </li>
+                }
+            </ul>
+
+            <div class="mode-tabs filter-tabs" role="group" aria-label="Show games">
+                @for (option of filters; track option.id) {
+                <button type="button" [class.active]="filter() === option.id" [attr.aria-pressed]="filter() === option.id"
+                    (click)="filter.set(option.id)">
+                    {{ option.label }}
+                </button>
+                }
+            </div>
+
+            <ul class="poster-grid" aria-label="Games">
+                @for (game of visibleGames(); track game.id) {
+                <li>
+                    <button type="button" class="poster" (click)="navigateToGame(game.id)">
+                        <img [ngSrc]="game.cover" fill alt="" />
+                        <span class="visually-hidden">{{ game.title }}: {{ game.description }}</span>
+                        <span class="poster-meta" aria-hidden="true">
+                            @if (game.tag) {
+                            <span class="pill-tag">{{ game.tag }}</span>
+                            }
+                            <span class="pill-info"><app-icon name="users" /> {{ game.players }}</span>
+                        </span>
+                    </button>
+                </li>
+                }
+            </ul>
         </div>
 
         <div class="split">
             <h2 class="section-title">
                 Top players
-                <a class="see-all" routerLink="/standings">See all</a>
+                <a class="see-all" routerLink="/standings">View all</a>
             </h2>
 
-            <div class="card list-card">
-                <ul class="list">
-                    @for (entry of leaders(); track entry.player.id; let idx = $index) {
-                    <li>
-                        <a class="list-row" routerLink="/standings">
-                            <span class="avatar" [class.avatar-accent]="idx === 0 && entry.total > 0">{{ idx + 1 }}</span>
-                            <span class="list-row-text">
-                                <strong>{{ entry.player.name }}</strong>
-                                <small>Imposter {{ entry.imposter }} · Dumsharads {{ entry.dumsharads }}</small>
-                            </span>
-                            <span class="points">{{ entry.total }} pts</span>
-                            <span class="chevron"><app-icon name="chevron" /></span>
-                        </a>
-                    </li>
-                    }
-                </ul>
-                @if (!hasScores()) {
-                <p class="empty-note">No points yet. Start a game to get on the board.</p>
+            <ul class="leader-list">
+                @for (entry of leaders(); track entry.player.id; let idx = $index) {
+                <li>
+                    <a class="leader-card" routerLink="/standings">
+                        <span class="rank" [class.rank-top]="idx === 0 && entry.total > 0">{{ idx + 1 }}</span>
+                        <span class="list-row-text">
+                            <strong>{{ entry.player.name }}</strong>
+                            <small>Imposter {{ entry.imposter }} · Dumsharads {{ entry.dumsharads }} · Backtalk {{ entry.backtalk }}</small>
+                        </span>
+                        <span class="points"><strong>{{ entry.total }}</strong> pts</span>
+                    </a>
+                </li>
                 }
-            </div>
+            </ul>
+            @if (!hasScores()) {
+            <p class="empty-note">No points yet. Start a game to get on the board.</p>
+            }
         </div>
     </div>
 </section>

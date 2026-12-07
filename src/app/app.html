@@ -1,4 +1,17 @@
 <div class="backdrop" aria-hidden="true"></div>
+<!-- iOS draws a white clock/battery over the page in the Home Screen app; keep a dark strip behind it. -->
+<div class="status-scrim" aria-hidden="true"></div>
+
+<!-- Gradient used to colour the active tab icon (see .tab.active in app.css). -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="nav-gradient" gradientUnits="userSpaceOnUse" x1="2" y1="4" x2="22" y2="20">
+      <stop offset="0" style="stop-color: var(--nav-1)" />
+      <stop offset="0.5" style="stop-color: var(--nav-2)" />
+      <stop offset="1" style="stop-color: var(--nav-3)" />
+    </linearGradient>
+  </defs>
+</svg>
 
 <div class="app-shell">
   <main class="app-main">
@@ -9,15 +22,18 @@
 <nav class="tab-bar" aria-label="Main">
   <a class="tab" routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">
     <app-icon name="home" />
-    <span>Games</span>
+    <span class="visually-hidden">Games</span>
+  </a>
+  <a class="tab" routerLink="/player-select" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <app-icon name="users" />
+    <span class="visually-hidden">Players</span>
   </a>
   <a class="tab" routerLink="/standings" routerLinkActive="active" ariaCurrentWhenActive="page">
     <app-icon name="trophy" />
-    <span>Scores</span>
+    <span class="visually-hidden">Scores</span>
   </a>
   <button class="tab" type="button" (click)="themeService.toggle()">
     <app-icon [name]="themeService.theme() === 'dark' ? 'sun' : 'moon'" />
-    <span><span class="visually-hidden">Switch to </span>{{ themeService.theme() === 'dark' ? 'Light' : 'Dark'
-      }}<span class="visually-hidden"> theme</span></span>
+    <span class="visually-hidden">Switch to {{ themeService.theme() === 'dark' ? 'light' : 'dark' }} theme</span>
   </button>
 </nav>

@@ -23,7 +23,7 @@
     border-radius: var(--radius-xl);
     background: var(--accent-gradient);
     color: var(--on-accent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 24px 48px -24px rgb(255 120 70 / 0.65);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 24px 48px -24px rgb(227 184 98 / 0.35);
 }
 
 .turn-banner > span:first-child {

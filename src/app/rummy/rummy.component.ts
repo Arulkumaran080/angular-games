@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
 import type { Player } from '../services/game-models';
 import { IconComponent } from '../shared/icon.component';
+import { GameFrameComponent } from '../shared/game-frame.component';
 import { OutAtPickerComponent } from './out-at-picker.component';
 import { RummyGameService } from './rummy-game.service';
 import { RummyRoundEntryComponent } from './rummy-round-entry.component';
@@ -34,7 +35,7 @@ type NumericRule = 'firstDrop' | 'middleDrop' | 'maxPoints';
     selector: 'app-rummy',
     templateUrl: './rummy.component.html',
     styleUrl: './rummy.component.css',
-    imports: [RouterLink, IconComponent, OutAtPickerComponent, RummyRoundEntryComponent, RummyRulesGuideComponent],
+    imports: [RouterLink, IconComponent, OutAtPickerComponent, RummyRoundEntryComponent, RummyRulesGuideComponent, GameFrameComponent],
 })
 export class RummyComponent {
     private readonly gameState = inject(GameStateService);

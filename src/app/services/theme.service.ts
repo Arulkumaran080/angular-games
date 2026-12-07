@@ -3,7 +3,7 @@ import { DOCUMENT, Service, effect, inject, signal } from '@angular/core';
 export type Theme = 'dark' | 'light';
 
 const STORAGE_KEY = 'party-theme';
-const THEME_COLORS: Record<Theme, string> = { dark: '#08070d', light: '#f5f0ea' };
+const THEME_COLORS: Record<Theme, string> = { dark: '#0b0b0d', light: '#f6f1e7' };
 
 function readTheme(): Theme {
     try {

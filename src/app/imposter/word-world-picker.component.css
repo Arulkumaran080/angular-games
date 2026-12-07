@@ -160,7 +160,7 @@
 }
 
 .category-chip.selected .world-tag {
-    background: var(--on-accent);
+    background: rgb(26 20 8 / 0.75);
     color: #ffffff;
 }
 
@@ -200,8 +200,10 @@
     border-bottom-right-radius: calc(var(--card-radius) - 1px);
 }
 
-.card-action:hover {
-    background: var(--surface-3);
+@media (hover: hover) {
+    .card-action:hover {
+        background: var(--surface-3);
+    }
 }
 
 /* Keep the focus ring inside the card so neighbouring cards don't clip it. */

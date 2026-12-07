@@ -4,7 +4,7 @@
             <app-icon name="back" />
         </button>
         <div class="page-heading">
-            <p class="eyebrow">{{ gameTitle() }}</p>
+            <p class="eyebrow">{{ gameTitle() ?? 'Players' }}</p>
             <h1 class="page-title">Who's playing?</h1>
         </div>
     </header>
@@ -51,7 +51,11 @@
 
     <div class="sticky-cta">
         <button type="button" (click)="startGame()" class="primary-button">
-            <app-icon name="play" /> Start {{ gameTitle() }}
+            @if (gameTitle(); as title) {
+            <app-icon name="play" /> Start {{ title }}
+            } @else {
+            Done, pick a game
+            }
         </button>
     </div>
 </section>

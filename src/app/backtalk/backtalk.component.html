@@ -1,0 +1,213 @@
+<section class="page page-enter">
+    <app-game-frame gameId="backtalk" name="Backtalk" tagline="Say it backwards." [status]="phase() === 'setup' ? 'Setup' : 'Round ' + round()">
+
+    @switch (phase()) {
+    @case ('setup') {
+    <div class="split-layout">
+        <div class="split">
+            <div class="hero-art">
+                <img ngSrc="images/backtalk.svg" fill priority alt="" />
+            </div>
+            <section class="panel intro">
+                <h2>Record. Reverse. Repeat.</h2>
+                <p class="section-blurb">
+                    One player says a secret word. Everyone hears it backwards, copies that sound, and the phone flips
+                    their copy around. Can you work out the word?
+                </p>
+                <app-backtalk-rules />
+            </section>
+            @if (!supported) {
+            <p class="mic-error" role="alert">This browser can't record audio. Try Chrome, Safari or Firefox over https.</p>
+            }
+            <button class="primary-button" type="button" [disabled]="!canStart()" (click)="startGame()">
+                <app-icon name="play" /> Start Backtalk
+            </button>
+            <p class="tiny-note">Needs the microphone. Clips stay on this phone and are never saved.</p>
+        </div>
+
+        <div class="split">
+            <ng-container [ngTemplateOutlet]="scoreboard" />
+        </div>
+    </div>
+    }
+
+    @case ('record') {
+    <div class="phase-stage">
+        <div class="phase-hero">
+            <span class="phase-number" aria-hidden="true">1</span>
+            <h2 #stageHeading tabindex="-1">{{ speaker()?.name }}, you're the speaker</h2>
+            <p>Make sure the others can't hear you. Say one word or a short phrase.</p>
+        </div>
+
+        <section class="panel step-panel">
+            <label class="field-label" for="secret-word">
+                Your word <span>· optional, so guesses can be checked</span>
+            </label>
+            <input id="secret-word" type="password" autocomplete="off" [value]="secretWord()"
+                (input)="secretWord.set($any($event.target).value)" placeholder="e.g. banana" />
+
+            <ng-container [ngTemplateOutlet]="recorder" [ngTemplateOutletContext]="{ $implicit: 'speaker', hasTake: !!original() }" />
+
+            @if (original(); as clip) {
+            <app-clip-player [clip]="clip.buffer" [clipId]="clip.id" label="your recording quietly" />
+            }
+        </section>
+
+        <button class="primary-button" type="button" [disabled]="!reversed() || audio.recording()" (click)="playForRoom()">
+            <app-icon name="restore" /> Reverse it and play for everyone
+        </button>
+    </div>
+    }
+
+    @case ('listen') {
+    <div class="phase-stage">
+        <div class="phase-hero">
+            <span class="phase-number" aria-hidden="true">2</span>
+            <h2 #stageHeading tabindex="-1">Listen closely</h2>
+            <p>This is <strong>{{ speaker()?.name }}</strong>'s word, played backwards. Replay it as many times as you need.</p>
+        </div>
+
+        @if (reversed(); as clip) {
+        <app-clip-player [clip]="clip.buffer" [clipId]="clip.id" label="it backwards" [accent]="true" />
+        }
+
+        <button class="primary-button" type="button" (click)="startCopying()">
+            <app-icon name="mic" /> Start copying
+        </button>
+    </div>
+    }
+
+    @case ('mimic') {
+    <div class="phase-stage play-stage">
+        <div class="turn-row glass">
+            <span class="avatar avatar-accent" aria-hidden="true">{{ guesserIndex() + 1 }}</span>
+            <span class="list-row-text">
+                <small>Your turn to copy · {{ guesserIndex() + 1 }} of {{ guessers().length }}</small>
+                <strong #stageHeading tabindex="-1">{{ guesser()?.name }}</strong>
+            </span>
+        </div>
+
+        <section class="panel step-panel">
+            <p class="panel-index">STEP 1 · LISTEN</p>
+            @if (reversed(); as clip) {
+            <app-clip-player [clip]="clip.buffer" [clipId]="clip.id" label="the backwards clip" />
+            }
+
+            <p class="panel-index step-gap">STEP 2 · COPY THAT SOUND</p>
+            <ng-container [ngTemplateOutlet]="recorder" [ngTemplateOutletContext]="{ $implicit: 'copy', hasTake: !!copy() }" />
+
+            @if (copyFlipped(); as clip) {
+            <p class="panel-index step-gap">STEP 3 · HEAR IT FLIPPED</p>
+            <app-clip-player [clip]="clip.buffer" [clipId]="clip.id" label="your copy flipped" [accent]="true" />
+            }
+        </section>
+
+        <section class="panel step-panel">
+            <label class="field-label" for="guess">What's the word, {{ guesser()?.name }}?</label>
+            <div class="guess-row">
+                <input id="guess" autocomplete="off" [value]="guessDraft()" (input)="guessDraft.set($any($event.target).value)"
+                    (keydown.enter)="guessDraft().trim() && lockInGuess()" placeholder="Your guess" />
+                <button class="primary-button" type="button" [disabled]="!guessDraft().trim() || audio.recording()"
+                    (click)="lockInGuess()">
+                    Lock in
+                </button>
+            </div>
+            <button class="text-button pass-button" type="button" [disabled]="audio.recording()" (click)="lockInGuess(true)">
+                No idea, pass
+            </button>
+        </section>
+    </div>
+    }
+
+    @case ('reveal') {
+    <div class="phase-stage play-stage">
+        <div class="result-word">
+            <small>{{ speaker()?.name }}'s word was</small>
+            <strong #stageHeading tabindex="-1">{{ secretWord().trim() || 'Say it out loud!' }}</strong>
+        </div>
+
+        @if (original(); as clip) {
+        <app-clip-player [clip]="clip.buffer" [clipId]="clip.id" label="the original" />
+        }
+
+        <section class="panel step-panel">
+            <h2>Who got it?</h2>
+            <p class="section-blurb">
+                Tap everyone who got it right. {{ guesserPoints }} points each, and {{ speakerPoints }} to
+                {{ speaker()?.name }} for every one.
+            </p>
+            <div class="vote-list guess-list">
+                @for (player of guessers(); track player.id) {
+                <button type="button" [class.selected]="isCorrect(player.id)" [attr.aria-pressed]="isCorrect(player.id)"
+                    [disabled]="awarded()" (click)="toggleCorrect(player.id)">
+                    <span class="list-row-text">
+                        <strong>{{ player.name }}</strong>
+                        <small>{{ guessFor(player.id) ? '“' + guessFor(player.id) + '”' : 'Passed' }}</small>
+                    </span>
+                    <span aria-hidden="true">{{ isCorrect(player.id) ? '✓' : '' }}</span>
+                </button>
+                }
+            </div>
+
+            @if (!awarded()) {
+            <button class="primary-button award-button" type="button" (click)="awardPoints()">Award points</button>
+            } @else {
+            <p class="success-message" role="status">{{ resultMessage() }}</p>
+            <button class="primary-button award-button" type="button" (click)="nextRound()">
+                <app-icon name="play" /> Next round
+            </button>
+            }
+        </section>
+
+        <ng-container [ngTemplateOutlet]="scoreboard" />
+    </div>
+    }
+    }
+
+    @if (phase() !== 'setup') {
+    <div class="footer-links">
+        <button class="text-button" type="button" (click)="backToSetup()">Back to setup</button>
+    </div>
+    }
+    </app-game-frame>
+</section>
+
+<ng-template #recorder let-who let-hasTake="hasTake">
+    <div class="recorder">
+        <button type="button" class="record-button" [class.recording]="audio.recording()"
+            (click)="who === 'speaker' ? toggleSpeakerRecording() : toggleCopyRecording()">
+            <span class="record-dot"><app-icon [name]="audio.recording() ? 'stop' : 'mic'" /></span>
+            <span>{{ audio.recording() ? 'Stop recording' : hasTake ? 'Record again' : who === 'speaker' ? 'Record your word' : 'Record your copy' }}</span>
+        </button>
+        @if (audio.recording()) {
+        <div class="record-meter" aria-hidden="true">
+            <span [style.width.%]="recordProgress()"></span>
+        </div>
+        <p class="tiny-note" role="status">Recording, up to {{ maxSeconds }} seconds…</p>
+        }
+        @if (micError()) {
+        <p class="mic-error" role="alert">{{ micError() }}</p>
+        }
+    </div>
+</ng-template>
+
+<ng-template #scoreboard>
+    <section class="scoreboard panel">
+        <div class="panel-heading">
+            <div>
+                <p class="panel-index">SCOREBOARD</p>
+                <h2>Backtalk points</h2>
+            </div>
+            @if (leader(); as top) {
+            <strong class="leader-label">{{ top.name }} leads</strong>
+            }
+        </div>
+        @for (player of players(); track player.id) {
+        <div class="score-row">
+            <span>{{ player.name }}</span>
+            <strong>{{ scoreFor(player.id) }} pts</strong>
+        </div>
+        }
+        <button class="danger-link" type="button" (click)="clearScores()">Clear Backtalk scores</button>
+</section>
+</ng-template>

@@ -3,11 +3,17 @@ import { Router } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
 import { IconComponent } from '../shared/icon.component';
 
-type GameId = 'imposter' | 'dumsharads' | 'rummy' | 'five-cards';
+type GameId = 'imposter' | 'dumsharads' | 'backtalk' | 'rummy' | 'five-cards';
 
-const gameTitles: Record<GameId, string> = { imposter: 'Imposter', dumsharads: 'Dumsharads', rummy: 'Rummy', 'five-cards': 'Five Cards' };
-/** The card games can be played heads-up; the party games need at least three. */
-const minPlayersFor: Record<GameId, number> = { imposter: 3, dumsharads: 3, rummy: 2, 'five-cards': 2 };
+const gameTitles: Record<GameId, string> = {
+    imposter: 'Imposter',
+    dumsharads: 'Dumsharads',
+    backtalk: 'Backtalk',
+    rummy: 'Rummy',
+    'five-cards': 'Five Cards',
+};
+/** The card games and Backtalk can be played heads-up; the other party games need at least three. */
+const minPlayersFor: Record<GameId, number> = { imposter: 3, dumsharads: 3, backtalk: 2, rummy: 2, 'five-cards': 2 };
 const MAX_PLAYERS = 12;
 
 @Component({
@@ -20,15 +26,22 @@ export class PlayerSelectComponent {
     private readonly router = inject(Router);
     protected readonly gameState = inject(GameStateService);
 
-    /** Bound from the `:gameId` route param via `withComponentInputBinding()`. */
-    readonly gameId = input<string>('imposter');
+    /** Bound from the `:gameId` route param via `withComponentInputBinding()`; absent when editing players from the tab bar. */
+    readonly gameId = input<string>();
 
-    protected readonly validGameId = computed<GameId>(() => {
+    protected readonly validGameId = computed<GameId | null>(() => {
         const id = this.gameId();
-        return id === 'dumsharads' || id === 'rummy' || id === 'five-cards' ? id : 'imposter';
+        return id && id in gameTitles ? (id as GameId) : null;
     });
-    protected readonly gameTitle = computed(() => gameTitles[this.validGameId()]);
-    protected readonly minPlayers = computed(() => minPlayersFor[this.validGameId()]);
+    protected readonly gameTitle = computed(() => {
+        const id = this.validGameId();
+        return id ? gameTitles[id] : null;
+    });
+    /** Without a game picked, allow the smallest table any game supports. */
+    protected readonly minPlayers = computed(() => {
+        const id = this.validGameId();
+        return id ? minPlayersFor[id] : Math.min(...Object.values(minPlayersFor));
+    });
     protected readonly maxPlayers = MAX_PLAYERS;
 
     protected setPlayerCount(count: number): void {
@@ -66,7 +79,8 @@ export class PlayerSelectComponent {
     }
 
     protected startGame(): void {
-        this.router.navigate([`/${this.validGameId()}`]);
+        const id = this.validGameId();
+        this.router.navigate([id ? `/${id}` : '/home']);
     }
 
     protected back(): void {

@@ -1,98 +1,128 @@
 <section class="page page-enter">
-    <header class="page-header">
-        <div class="page-heading">
-            <p class="eyebrow">Leaderboard</p>
-            <h1 class="page-title">Scores <span aria-hidden="true">🏆</span></h1>
-        </div>
+    <header class="nav-header">
+        <a class="back-link" routerLink="/home">
+            <app-icon name="back" /> Back
+        </a>
+        <h1 class="nav-title">Scores</h1>
+        <a class="icon-btn ghost-btn" routerLink="/player-select" aria-label="Edit players">
+            <app-icon name="users" />
+        </a>
     </header>
 
     <div class="split-layout">
-    <div class="split">
-    <div class="accent-card">
-        <div class="leader-panel ink-tile">
-            @if (leader(); as top) {
-            <p class="leader-kicker">Leading the night</p>
-            <p class="leader-name">{{ top.player.name }}</p>
-            <p class="leader-meta">{{ top.total }} pts · Imposter {{ top.imposter }} · Dumsharads {{ top.dumsharads }}</p>
+        <div class="sheet split">
+            <div class="profile-head">
+                <span class="profile-avatar" aria-hidden="true">
+                    @if (leader(); as top) { {{ initial(top.player.name) }} } @else { 👑 }
+                </span>
+                <div class="profile-text">
+                    @if (leader(); as top) {
+                    <p class="profile-name">{{ top.player.name }}</p>
+                    <p class="profile-sub">{{ top.total }} pts across every party game</p>
+                    <span class="badge">Leading the night</span>
+                    } @else {
+                    <p class="profile-name">No leader yet</p>
+                    <p class="profile-sub">Points from every party game add up here.</p>
+                    <span class="badge">Play a round</span>
+                    }
+                </div>
+            </div>
+
+            <div class="mode-tabs view-tabs" role="group" aria-label="Show">
+                <button type="button" [class.active]="view() === 'stats'" [attr.aria-pressed]="view() === 'stats'"
+                    (click)="view.set('stats')">Statistics</button>
+                <button type="button" [class.active]="view() === 'ranking'" [attr.aria-pressed]="view() === 'ranking'"
+                    (click)="view.set('ranking')">Ranking</button>
+            </div>
+
+            @if (view() === 'stats') {
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <p class="stat-head"><span>Players</span><strong>{{ players().length }}</strong></p>
+                    <div class="mini-avatars" aria-hidden="true">
+                        @for (player of players().slice(0, 3); track player.id; let idx = $index) {
+                        <span class="mini-avatar" [attr.data-tone]="idx">{{ initial(player.name) }}</span>
+                        }
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-head"><span>Games</span><strong>{{ gameCount }}</strong></p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-head"><span>Imposter</span><strong>{{ imposterTotal() }}</strong></p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-head"><span>Dumsharads</span><strong>{{ dumsharadsTotal() }}</strong></p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-head"><span>Backtalk</span><strong>{{ backtalkTotal() }}</strong></p>
+                </div>
+                <div class="stat-card stat-accent">
+                    <p class="stat-head"><span>Total points</span><strong>{{ grandTotal() }}</strong></p>
+                </div>
+            </div>
             } @else {
-            <p class="leader-kicker">No leader yet</p>
-            <p class="leader-name">Play a round</p>
-            <p class="leader-meta">Points from both games add up here.</p>
+            <div class="table-card">
+                <table class="score-table" aria-label="Overall ranking">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="player-col">Player</th>
+                            <th scope="col"><abbr title="Imposter">Imp</abbr></th>
+                            <th scope="col"><abbr title="Dumsharads">Dum</abbr></th>
+                            <th scope="col"><abbr title="Backtalk">Back</abbr></th>
+                            <th scope="col">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (entry of allScores(); track entry.player.id; let idx = $index) {
+                        <tr>
+                            <th scope="row" class="player-col">
+                                <span class="player-cell">
+                                    <span class="rank" [class.rank-top]="idx === 0 && entry.total > 0">
+                                        <span class="visually-hidden">Rank </span>{{ idx + 1 }}
+                                    </span>
+                                    <span class="player-name">{{ entry.player.name }}</span>
+                                </span>
+                            </th>
+                            <td>{{ entry.imposter }}</td>
+                            <td>{{ entry.dumsharads }}</td>
+                            <td>{{ entry.backtalk }}</td>
+                            <td><span class="total-chip">{{ entry.total }}</span></td>
+                        </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" class="player-col">All players</th>
+                            <td>{{ imposterTotal() }}</td>
+                            <td>{{ dumsharadsTotal() }}</td>
+                            <td>{{ backtalkTotal() }}</td>
+                            <td>{{ grandTotal() }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
             }
-            <span class="leader-trophy" aria-hidden="true">👑</span>
         </div>
-        <div class="game-totals">
-            <div>
-                <span>Imposter</span>
-                <strong>{{ imposterTotal() }} pts</strong>
-            </div>
-            <div>
-                <span>Dumsharads</span>
-                <strong>{{ dumsharadsTotal() }} pts</strong>
+
+        <div class="split">
+            <h2 class="section-title">Settings</h2>
+
+            <div class="card list-card">
+                <a class="list-row" routerLink="/player-select">
+                    <span class="avatar"><app-icon name="users" /></span>
+                    <span class="list-row-text"><strong>Edit players</strong></span>
+                    <span class="chevron"><app-icon name="chevron" /></span>
+                </a>
+                <button class="list-row danger-row" type="button" (click)="clearStorage()">
+                    <span class="avatar"><app-icon name="trash" /></span>
+                    <span class="list-row-text">
+                        <strong>Clear all saved data</strong>
+                        <small>Players, scores, Rummy points and custom lists</small>
+                    </span>
+                    <span class="chevron"><app-icon name="chevron" /></span>
+                </button>
             </div>
         </div>
-    </div>
-
-    </div>
-
-    <div class="split">
-    <h2 class="section-title" id="ranking-title">Overall ranking</h2>
-
-    <div class="card table-card">
-        <table class="score-table" aria-labelledby="ranking-title">
-            <thead>
-                <tr>
-                    <th scope="col" class="player-col">Player</th>
-                    <th scope="col">Imposter</th>
-                    <th scope="col">Dumsharads</th>
-                    <th scope="col">Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (entry of allScores(); track entry.player.id; let idx = $index) {
-                <tr>
-                    <th scope="row" class="player-col">
-                        <span class="player-cell">
-                            <span class="avatar" [class.avatar-accent]="idx === 0 && entry.total > 0">
-                                <span class="visually-hidden">Rank </span>{{ idx + 1 }}
-                            </span>
-                            <span class="player-name">{{ entry.player.name }}</span>
-                        </span>
-                    </th>
-                    <td>{{ entry.imposter }}</td>
-                    <td>{{ entry.dumsharads }}</td>
-                    <td><span class="total-chip">{{ entry.total }}</span></td>
-                </tr>
-                }
-            </tbody>
-            <tfoot>
-                <tr>
-                    <th scope="row" class="player-col">All players</th>
-                    <td>{{ imposterTotal() }}</td>
-                    <td>{{ dumsharadsTotal() }}</td>
-                    <td>{{ imposterTotal() + dumsharadsTotal() }}</td>
-                </tr>
-            </tfoot>
-        </table>
-    </div>
-
-    <h2 class="section-title">Settings</h2>
-
-    <div class="card list-card">
-        <a class="list-row" routerLink="/player-select/imposter">
-            <span class="avatar"><app-icon name="users" /></span>
-            <span class="list-row-text"><strong>Edit players</strong></span>
-            <span class="chevron"><app-icon name="chevron" /></span>
-        </a>
-        <button class="list-row danger-row" type="button" (click)="clearStorage()">
-            <span class="avatar"><app-icon name="trash" /></span>
-            <span class="list-row-text">
-                <strong>Clear all saved data</strong>
-                <small>Players, scores, Rummy points and custom lists</small>
-            </span>
-            <span class="chevron"><app-icon name="chevron" /></span>
-        </button>
-    </div>
-    </div>
     </div>
 </section>

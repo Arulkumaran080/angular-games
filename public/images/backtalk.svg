@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#18a9a0"/>
+      <stop offset="0.5" stop-color="#2d5bd3"/>
+      <stop offset="1" stop-color="#2b1666"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.62" r="0.5">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="faceA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc396"/>
+      <stop offset="1" stop-color="#ff7d4d"/>
+    </linearGradient>
+    <linearGradient id="faceB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9ff3e6"/>
+      <stop offset="1" stop-color="#3fb8b0"/>
+    </linearGradient>
+    <g id="spark">
+      <path d="M0 -9 C1 -2 2 -1 9 0 C2 1 1 2 0 9 C-1 2 -2 1 -9 0 C-2 -1 -1 -2 0 -9 Z" fill="#fff"/>
+    </g>
+  </defs>
+
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+
+  <!-- speech bubbles: the word, then the word backwards -->
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="27" text-anchor="middle" letter-spacing="1">
+    <path d="M28 40 h138 a18 18 0 0 1 18 18 v28 a18 18 0 0 1 -18 18 h-74 l-20 20 l2 -20 h-46 a18 18 0 0 1 -18 -18 v-28 a18 18 0 0 1 18 -18 z" fill="#ffffff"/>
+    <text x="97" y="82" fill="#e0603a">BANANA</text>
+    <path d="M234 40 h138 a18 18 0 0 1 18 18 v28 a18 18 0 0 1 -18 18 h-46 l2 20 l-20 -20 h-74 a18 18 0 0 1 -18 -18 v-28 a18 18 0 0 1 18 -18 z" fill="#1b1236"/>
+    <text x="303" y="82" fill="#8ef0e2">ANANAB</text>
+  </g>
+
+  <!-- the U-turn between them -->
+  <g fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M176 158 a30 30 0 1 1 48 0"/>
+    <path d="M160 146 l16 13 l14 -15" />
+  </g>
+
+  <!-- floor shadow -->
+  <ellipse cx="200" cy="284" rx="180" ry="16" fill="#0c0720" opacity="0.4"/>
+
+  <!-- left player, speaking -->
+  <g>
+    <path d="M30 300 v-26 a56 56 0 0 1 112 0 v26 z" fill="url(#faceA)"/>
+    <circle cx="96" cy="196" r="50" fill="url(#faceA)"/>
+    <ellipse cx="88" cy="184" rx="5.5" ry="7.5" fill="#1b1236"/>
+    <ellipse cx="114" cy="184" rx="5.5" ry="7.5" fill="#1b1236"/>
+    <circle cx="90" cy="181" r="2" fill="#fff"/>
+    <circle cx="116" cy="181" r="2" fill="#fff"/>
+    <ellipse cx="114" cy="214" rx="12" ry="14" fill="#1b1236"/>
+    <ellipse cx="114" cy="221" rx="7" ry="5" fill="#ff5d6c"/>
+  </g>
+  <!-- sound waves out of the speaker's mouth -->
+  <g fill="none" stroke="#ffe7b8" stroke-width="5" stroke-linecap="round">
+    <path d="M140 202 q8 12 0 24"/>
+    <path d="M152 194 q14 20 0 40" opacity="0.7"/>
+  </g>
+
+  <!-- right player, copying it back -->
+  <g>
+    <path d="M258 300 v-26 a56 56 0 0 1 112 0 v26 z" fill="url(#faceB)"/>
+    <circle cx="304" cy="196" r="50" fill="url(#faceB)"/>
+    <ellipse cx="286" cy="184" rx="5.5" ry="7.5" fill="#1b1236"/>
+    <ellipse cx="312" cy="184" rx="5.5" ry="7.5" fill="#1b1236"/>
+    <circle cx="284" cy="181" r="2" fill="#fff"/>
+    <circle cx="310" cy="181" r="2" fill="#fff"/>
+    <path d="M278 172 l14 -4 M320 168 l-12 2" stroke="#1b1236" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="286" cy="216" rx="11" ry="9" fill="#1b1236"/>
+  </g>
+  <g fill="none" stroke="#ffe7b8" stroke-width="5" stroke-linecap="round">
+    <path d="M260 202 q-8 12 0 24"/>
+    <path d="M248 194 q-14 20 0 40" opacity="0.7"/>
+  </g>
+
+  <use href="#spark" x="200" y="226" opacity="0.8"/>
+  <use href="#spark" x="370" y="140" opacity="0.5"/>
+  <use href="#spark" x="22" y="140" opacity="0.6"/>
+</svg>

@@ -1,13 +1,5 @@
 <section class="page page-enter">
-    <header class="page-header">
-        <a class="icon-btn" routerLink="/home" aria-label="Back to games">
-            <app-icon name="back" />
-        </a>
-        <div class="page-heading">
-            <p class="eyebrow">Dumsharads · {{ dumsharadsStarted() ? 'Round in play' : 'Setup' }}</p>
-            <h1 class="page-title">Act it <em>out.</em></h1>
-        </div>
-    </header>
+    <app-game-frame gameId="dumsharads" name="Dumsharads" tagline="Act it out, no words." [status]="dumsharadsStarted() ? 'Round in play' : 'Setup'">
 
     @if (!dumsharadsStarted()) {
     <div class="setup-stack">
@@ -133,4 +125,5 @@
         <button class="danger-link" type="button" (click)="clearScores()">Clear Dumsharads scores</button>
     </div>
     }
+    </app-game-frame>
 </section>

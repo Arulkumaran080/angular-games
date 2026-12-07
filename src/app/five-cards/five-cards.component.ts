@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
 import type { Player } from '../services/game-models';
 import { IconComponent } from '../shared/icon.component';
+import { GameFrameComponent } from '../shared/game-frame.component';
 import { FiveCardsGameService } from './five-cards-game.service';
 import { FiveCardsPointsTableComponent } from './five-cards-points-table.component';
 import { FiveCardsRoundEntryComponent } from './five-cards-round-entry.component';
@@ -20,7 +21,7 @@ interface EntryForm {
     selector: 'app-five-cards',
     templateUrl: './five-cards.component.html',
     styleUrl: './five-cards.component.css',
-    imports: [RouterLink, IconComponent, FiveCardsPointsTableComponent, FiveCardsRoundEntryComponent, FiveCardsRulesComponent],
+    imports: [RouterLink, IconComponent, FiveCardsPointsTableComponent, FiveCardsRoundEntryComponent, FiveCardsRulesComponent, GameFrameComponent],
 })
 export class FiveCardsComponent {
     private readonly gameState = inject(GameStateService);

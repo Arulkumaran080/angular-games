@@ -1,13 +1,5 @@
 <section class="page page-enter">
-    <header class="page-header">
-        <a class="icon-btn" routerLink="/home" aria-label="Back to games">
-            <app-icon name="back" />
-        </a>
-        <div class="page-heading">
-            <p class="eyebrow">Imposter · {{ phase() === 'setup' ? 'Setup' : 'Round ' + round() }}</p>
-            <h1 class="page-title">Who's <em>faking it?</em></h1>
-        </div>
-    </header>
+    <app-game-frame gameId="imposter" name="Imposter" tagline="Who's faking it?" [status]="phase() === 'setup' ? 'Setup' : 'Round ' + round()">
 
     @if (phase() === 'setup') {
     <div class="split-layout">
@@ -201,4 +193,5 @@
         </div>
     </div>
     }
+    </app-game-frame>
 </section>

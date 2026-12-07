@@ -19,6 +19,7 @@ export class GameStateService {
     readonly players = signal<Player[]>(readArray('players', defaultPlayers));
     readonly imposterScores = signal<Score[]>(readArray('imposter-scores', []));
     readonly dumsharadsScores = signal<Score[]>(readArray('dumsharads-scores', []));
+    readonly backtalkScores = signal<Score[]>(readArray('backtalk-scores', []));
 
     updateImposterScores(scores: Score[]): void {
         this.imposterScores.set(scores);
@@ -28,6 +29,11 @@ export class GameStateService {
     updateDumsharadsScores(scores: Score[]): void {
         this.dumsharadsScores.set(scores);
         localStorage.setItem('dumsharads-scores', JSON.stringify(scores));
+    }
+
+    updateBacktalkScores(scores: Score[]): void {
+        this.backtalkScores.set(scores);
+        localStorage.setItem('backtalk-scores', JSON.stringify(scores));
     }
 
     updatePlayers(players: Player[]): void {
@@ -41,6 +47,7 @@ export class GameStateService {
             ...this.players().map((p) => p.id),
             ...this.imposterScores().map((s) => s.playerId),
             ...this.dumsharadsScores().map((s) => s.playerId),
+            ...this.backtalkScores().map((s) => s.playerId),
         ];
         return Math.max(0, ...allIds) + 1;
     }

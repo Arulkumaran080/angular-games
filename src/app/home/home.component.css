@@ -2,118 +2,267 @@
     display: block;
 }
 
-.home-header {
+.home {
+    gap: 0;
+}
+
+.home .split-layout {
+    gap: 22px;
+}
+
+/* ---------- Top "profile" card, tucked behind the sheet ---------- */
+
+.profile-bar {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding-top: 6px;
-}
-
-.greeting {
-    color: var(--muted);
-    font-weight: 700;
-    margin-bottom: 2px;
-}
-
-.brand-mark {
-    width: 52px;
-    height: 52px;
-    flex: 0 0 auto;
-    border-radius: 14px;
+    gap: 14px;
+    padding: 14px 14px 50px;
+    border: 1px solid var(--glass-border);
+    border-radius: 26px 26px 0 0;
+    background:
+        radial-gradient(120% 140% at 85% 0%, rgb(227 184 98 / 0.22), transparent 60%),
+        var(--sheet);
     box-shadow: var(--glass-shadow);
 }
 
-/* ---------- Game tiles inside the orange card ---------- */
-
-.game-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+.profile-avatar {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 auto;
+    border-radius: 16px;
+    box-shadow: 0 0 0 3px var(--sheet), 0 0 0 4px rgb(227 184 98 / 0.55);
 }
 
-.game-tile {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.profile-text {
+    flex: 1;
     min-width: 0;
-    padding: 7px 7px 14px;
-    border-radius: 26px;
-    text-align: left;
-    transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.6, 1);
 }
 
-.game-tile:active {
-    transform: scale(0.96);
+.profile-name {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.1;
 }
 
-.tile-art {
-    position: relative;
-    display: block;
-    aspect-ratio: 4 / 3;
-    border-radius: 20px;
+.profile-sub {
+    color: var(--muted);
+    font-size: 0.88rem;
     overflow: hidden;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.tile-art img {
-    object-fit: cover;
+/* ---------- The sheet ---------- */
+
+.home .sheet {
+    margin-top: -36px;
 }
 
-.tile-label {
+.brand-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    padding: 4px 6px 0;
-}
-
-.tile-label strong {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 1.02rem;
-    font-weight: 800;
-}
-
-.tile-desc {
-    padding: 0 6px;
-    color: var(--ink-muted);
-    font-size: 0.78rem;
-    line-height: 1.3;
-}
-
-/* ---------- "Who's playing" pill ---------- */
-
-.players-pill {
-    display: flex;
-    align-items: center;
     gap: 12px;
-    min-height: 60px;
-    margin-top: 10px;
-    padding: 8px 8px 8px 18px;
-    border-radius: 999px;
-    text-decoration: none;
+    padding: 0 4px;
 }
 
-.players-pill-text {
-    flex: 1;
+.brand {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+.brand strong {
     font-weight: 700;
 }
 
-.count-chip {
-    --icon-size: 16px;
+.brand em {
+    color: var(--accent-text);
+    font-style: normal;
+}
+
+/* ---------- Featured banners ---------- */
+
+.hero-rail {
+    display: grid;
+    grid-auto-columns: 88%;
+    grid-auto-flow: column;
+    gap: 12px;
+    margin: 0 -14px;
+    padding: 4px 14px 10px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 14px;
+    scrollbar-width: none;
+}
+
+.hero-rail::-webkit-scrollbar {
+    display: none;
+}
+
+.hero-rail li {
+    scroll-snap-align: start;
+}
+
+.hero-card {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgb(227 184 98 / 0.35);
+    border-radius: 22px;
+    background: radial-gradient(90% 120% at 85% 20%, var(--tint), #0b0b0d 75%);
+    color: #ffffff;
+    text-align: left;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 22px 40px -22px rgb(0 0 0 / 0.95);
+    transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+
+.hero-card:active,
+.poster:active {
+    transform: scale(0.97);
+}
+
+.hero-glow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(8 8 10 / 0.85) 0%, rgb(8 8 10 / 0.3) 55%, transparent 80%);
+}
+
+.hero-cover {
+    position: absolute;
+    top: 10%;
+    right: 6%;
+    width: 38%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px rgb(227 184 98 / 0.6), 0 18px 30px -10px rgb(0 0 0 / 0.8);
+    transform: rotate(6deg);
+}
+
+.hero-cover img {
+    object-fit: cover;
+}
+
+.hero-text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 60%;
+    padding: 16px;
+}
+
+.hero-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1;
+    text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+}
+
+.hero-sub {
+    color: rgb(255 255 255 / 0.9);
+    font-size: 0.82rem;
+    line-height: 1.3;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+}
+
+/* Gold tag + dark info, like a store price tag. */
+.price-pill,
+.poster-meta {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: stretch;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.7);
+}
+
+.pill-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    background: var(--accent-gradient);
+    color: var(--on-accent);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.pill-info {
+    --icon-size: 14px;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 42px;
-    padding: 8px 12px 8px 16px;
-    border-radius: 999px;
-    background: #ffffff;
-    color: #16141c;
-    font-size: 0.85rem;
-    font-weight: 800;
+    padding: 5px 10px;
+    background: rgb(12 11 9 / 0.85);
+    color: #f3efe6;
+}
+
+/* ---------- Filter tabs ---------- */
+
+.filter-tabs {
+    margin: 4px 0 2px;
+}
+
+.filter-tabs button {
+    min-height: 44px;
+    padding: 0 8px;
     white-space: nowrap;
+}
+
+/* ---------- Poster grid ---------- */
+
+.poster-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.poster {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    background: var(--surface-3);
+    box-shadow: 0 18px 30px -18px rgb(0 0 0 / 0.95);
+    transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.6, 1), border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+    .poster:hover {
+        border-color: rgb(227 184 98 / 0.6);
+    }
+}
+
+.poster img {
+    object-fit: cover;
+}
+
+.poster-meta {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    margin: 0;
 }
 
 /* ---------- Top players ---------- */
@@ -124,22 +273,71 @@
     min-height: 44px;
     padding: 0 4px;
     color: var(--accent-text);
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: 0.75rem;
     text-decoration: none;
 }
 
-.list-card {
-    padding: 6px 16px;
+.leader-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.leader-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 72px;
+    padding: 12px 18px 12px 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: var(--sheet);
+    color: var(--text);
+    text-decoration: none;
+    box-shadow: var(--glass-shadow);
 }
 
 .points {
-    font-weight: 800;
+    color: var(--muted);
+    font-size: 0.85rem;
     white-space: nowrap;
+}
+
+.points strong {
+    color: var(--text);
+    font-size: 1.35rem;
+    font-weight: 400;
 }
 
 .empty-note {
     padding: 4px 4px 14px;
     color: var(--muted);
     font-size: 0.85rem;
+}
+
+@media (min-width: 700px) {
+    /* Two columns: the greeting becomes its own card instead of tucking behind the left sheet. */
+    .home {
+        gap: 16px;
+    }
+
+    .profile-bar {
+        padding-bottom: 14px;
+        border-radius: 26px;
+    }
+
+    .home .sheet {
+        margin-top: 0;
+    }
+
+    .poster-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hero-rail {
+        grid-auto-columns: 70%;
+    }
 }
