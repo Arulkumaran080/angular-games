@@ -248,3 +248,9 @@ abbr {
 .danger-row strong {
     color: var(--danger);
 }
+
+.score-table .best-col {
+    color: var(--muted);
+    font-size: 0.82rem;
+    white-space: nowrap;
+}

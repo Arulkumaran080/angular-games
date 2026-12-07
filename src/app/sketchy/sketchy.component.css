@@ -1,0 +1,84 @@
+.topic-emoji {
+    font-size: 1.6rem;
+    line-height: 1;
+    margin-bottom: auto;
+}
+
+.rules {
+    margin: 10px 0 0;
+    padding-left: 22px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.rules strong {
+    color: var(--text);
+}
+
+.reveal-card b {
+    color: var(--text);
+}
+
+.ink-dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.6);
+}
+
+.avatar.ink-dot {
+    width: 44px;
+    height: 44px;
+    box-shadow: 0 0 0 3px rgb(255 255 255 / 0.25);
+}
+
+/* Leaves room for the turn banner and the Done button on short phones. */
+app-sketch-pad {
+    width: 100%;
+    max-width: min(560px, max(220px, 100dvh - 450px));
+    margin-inline: auto;
+}
+
+.draw-hint {
+    margin: 0;
+    text-align: center;
+}
+
+.ink-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ink-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.ink-legend li.current {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.vote-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.phase-hero h2 {
+    text-align: center;
+}

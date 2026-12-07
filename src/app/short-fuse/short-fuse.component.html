@@ -1,0 +1,149 @@
+<section class="page page-enter">
+    <app-game-frame gameId="short-fuse" name="Short Fuse" tagline="Say a word. Pass it fast." [status]="status()">
+
+    @switch (phase()) {
+    @case ('setup') {
+    <div class="split-layout">
+        <div class="split">
+            <section class="panel stack">
+                <p class="panel-index">LETTERS</p>
+                <h2>How tricky?</h2>
+                <div class="choice-row" role="group" aria-label="Letter difficulty">
+                    <button type="button" [class.selected]="difficulty() === 'easy'" [attr.aria-pressed]="difficulty() === 'easy'" (click)="difficulty.set('easy')">Easy</button>
+                    <button type="button" [class.selected]="difficulty() === 'mixed'" [attr.aria-pressed]="difficulty() === 'mixed'" (click)="difficulty.set('mixed')">Mixed</button>
+                    <button type="button" [class.selected]="difficulty() === 'hard'" [attr.aria-pressed]="difficulty() === 'hard'" (click)="difficulty.set('hard')">Hard</button>
+                </div>
+
+                <p class="panel-index">FUSE</p>
+                <div class="choice-row" role="group" aria-label="Fuse length">
+                    <button type="button" [class.selected]="fuseLength() === 'short'" [attr.aria-pressed]="fuseLength() === 'short'" (click)="fuseLength.set('short')">Short · 10–25s</button>
+                    <button type="button" [class.selected]="fuseLength() === 'long'" [attr.aria-pressed]="fuseLength() === 'long'" (click)="fuseLength.set('long')">Long · 20–45s</button>
+                </div>
+
+                <p class="panel-index">LIVES</p>
+                <div class="choice-row" role="group" aria-label="Lives each">
+                    @for (count of lifeOptions; track count) {
+                    <button type="button" [class.selected]="startLives() === count" [attr.aria-pressed]="startLives() === count"
+                        (click)="startLives.set(count)">{{ count }} ♥</button>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <div class="split">
+            <section class="panel stack">
+                <details class="custom-box">
+                    <summary>How to play</summary>
+                    <ol class="rules">
+                        <li>The phone is the bomb. It shows some letters, like <strong>ING</strong>.</li>
+                        <li>Say a word that contains them (<em>singer</em>, <em>kingdom</em>), then tap
+                            <strong>Pass</strong> and hand the phone on. The next player gets new letters.</li>
+                        <li>No repeats, and the group calls out bad words. The fuse is secret and it ticks faster near the end.</li>
+                        <li>Holding the phone when it blows? You lose a life. Everyone else gets +{{ survivorPoints }}.</li>
+                        <li>Last player standing gets a +{{ winnerBonus }} bonus.</li>
+                    </ol>
+                </details>
+            </section>
+            <button class="primary-button" type="button" [disabled]="!canStart()" (click)="startGame()">
+                <app-icon name="play" /> Start Short Fuse
+            </button>
+        </div>
+    </div>
+    }
+
+    @case ('ready') {
+    <div class="stack two-col">
+        <div class="stack">
+            <div class="phase-hero">
+                <span class="reveal-symbol" aria-hidden="true">💣</span>
+                <p class="eyebrow">Fuse {{ fuseCount() + 1 }}</p>
+                <h2 #stageHeading tabindex="-1">{{ holder()?.name }} goes first</h2>
+                <p>Hand them the phone. The fuse starts as soon as it's lit.</p>
+            </div>
+            <button class="primary-button" type="button" (click)="lightFuse()">
+                <span aria-hidden="true">🔥</span> Light the fuse
+            </button>
+            <ng-container [ngTemplateOutlet]="livesList" />
+        </div>
+        <app-scoreboard gameId="short-fuse" title="Short Fuse" />
+    </div>
+    }
+
+    @case ('boom') {
+    <div class="stack two-col">
+        <div class="stack">
+            <div class="phase-hero boom-hero">
+                <span class="reveal-symbol" aria-hidden="true">💥</span>
+                <h2 #stageHeading tabindex="-1">Boom! {{ holder()?.name }} was holding it</h2>
+                <p>
+                    @if (livesFor(holderId()) === 0) {
+                    {{ holder()?.name }} is out.
+                    } @else {
+                    {{ holder()?.name }} has {{ livesFor(holderId()) }} {{ livesFor(holderId()) === 1 ? 'life' : 'lives' }} left.
+                    }
+                    Everyone else +{{ survivorPoints }}. {{ passes() }} passes this fuse.
+                </p>
+            </div>
+            <button class="primary-button" type="button" (click)="nextFuse()">
+                @if (winner()) { See the winner } @else { <app-icon name="play" /> Next fuse }
+            </button>
+            <ng-container [ngTemplateOutlet]="livesList" />
+        </div>
+        <app-scoreboard gameId="short-fuse" title="Short Fuse" />
+    </div>
+    }
+
+    @case ('winner') {
+    <div class="stack two-col">
+        <div class="stack">
+            <div class="result-word">
+                <small>LAST ONE STANDING</small>
+                <strong #stageHeading tabindex="-1">{{ winner()?.name }}</strong>
+            </div>
+            <p class="success-message" role="status">{{ winner()?.name }} survives and gets the +{{ winnerBonus }} bonus.</p>
+            <button class="primary-button" type="button" (click)="startGame()">
+                <app-icon name="restore" /> Play again
+            </button>
+        </div>
+        <app-scoreboard gameId="short-fuse" title="Short Fuse" />
+    </div>
+    }
+    }
+
+    @if (phase() !== 'setup') {
+    <div class="footer-links">
+        <button class="text-button" type="button" (click)="backToSetup()">Back to setup</button>
+    </div>
+    }
+    </app-game-frame>
+</section>
+
+<ng-template #livesList>
+    <ul class="lives-list" aria-label="Lives left">
+        @for (player of players(); track player.id) {
+        <li [class.out]="livesFor(player.id) === 0">
+            <span>{{ player.name }}</span>
+            <span class="hearts" [attr.aria-label]="livesFor(player.id) === 0 ? 'out' : livesFor(player.id) + ' lives'">{{ hearts(player.id) }}</span>
+        </li>
+        }
+    </ul>
+</ng-template>
+
+@if (phase() === 'play') {
+<div class="fuse-overlay" role="dialog" aria-modal="true" aria-labelledby="fuse-chunk" [style.--burn]="burnt()">
+    <div class="fuse-top">
+        <span class="fuse-holder">
+            <small>Holding the bomb</small>
+            <strong>{{ holder()?.name }}</strong>
+        </span>
+        <button class="fuse-stop" type="button" (click)="backToSetup()">Quit</button>
+    </div>
+    <p class="fuse-chunk" id="fuse-chunk" #stageHeading tabindex="-1" aria-live="assertive">
+        <small>Say a word with</small>
+        <span>{{ chunk() }}</span>
+    </p>
+    <button class="fuse-pass" type="button" (click)="passBomb()">
+        Pass <span aria-hidden="true">→</span>
+    </button>
+</div>
+}

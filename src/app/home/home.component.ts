@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { GameStateService } from '../services/game-state.service';
+import { GameStateService, SCORED_GAMES } from '../services/game-state.service';
 import { scoreFor } from '../services/game-models';
 import { IconComponent } from '../shared/icon.component';
 
@@ -9,7 +9,7 @@ type GameKind = 'party' | 'score';
 type GameFilter = 'all' | GameKind;
 
 interface GameCard {
-    id: 'imposter' | 'dumsharads' | 'backtalk' | 'rummy' | 'five-cards';
+    id: 'imposter' | 'dumsharads' | 'backtalk' | 'tilt-tales' | 'sketchy' | 'short-fuse' | 'liars-clock' | 'rummy' | 'five-cards';
     title: string;
     description: string;
     kind: GameKind;
@@ -39,12 +39,51 @@ export class HomeComponent {
 
     protected readonly games: GameCard[] = [
         {
+            id: 'tilt-tales',
+            title: 'Tilt Tales',
+            description: 'Phone on your forehead. Guess fast.',
+            kind: 'party',
+            players: '2+',
+            tag: 'New',
+            cover: 'images/covers/tilt-tales.svg',
+            tint: '#0f8a6a',
+        },
+        {
+            id: 'sketchy',
+            title: 'Sketchy',
+            description: 'One line each. One faker.',
+            kind: 'party',
+            players: '3+',
+            tag: 'New',
+            cover: 'images/covers/sketchy.svg',
+            tint: '#c2410c',
+        },
+        {
+            id: 'short-fuse',
+            title: 'Short Fuse',
+            description: 'Say a word, pass the bomb.',
+            kind: 'party',
+            players: '2+',
+            tag: 'New',
+            cover: 'images/covers/short-fuse.svg',
+            tint: '#b91c1c',
+        },
+        {
+            id: 'liars-clock',
+            title: "Liar's Clock",
+            description: 'True story or tall tale?',
+            kind: 'party',
+            players: '2+',
+            tag: 'New',
+            cover: 'images/covers/liars-clock.svg',
+            tint: '#6d28d9',
+        },
+        {
             id: 'backtalk',
             title: 'Backtalk',
             description: 'Say it backwards, guess it forwards.',
             kind: 'party',
             players: '2+',
-            tag: 'New',
             cover: 'images/covers/backtalk.svg',
             tint: '#1b6fa8',
         },
@@ -101,10 +140,18 @@ export class HomeComponent {
         this.gameState
             .players()
             .map((player) => {
-                const imposter = scoreFor(this.gameState.imposterScores(), player.id);
-                const dumsharads = scoreFor(this.gameState.dumsharadsScores(), player.id);
-                const backtalk = scoreFor(this.gameState.backtalkScores(), player.id);
-                return { player, imposter, dumsharads, backtalk, total: imposter + dumsharads + backtalk };
+                const byGame = SCORED_GAMES.map((game) => ({
+                    title: game.title,
+                    points: scoreFor(this.gameState.scores(game.id)(), player.id),
+                }));
+                const total = byGame.reduce((sum, game) => sum + game.points, 0);
+                const best = byGame
+                    .filter((game) => game.points > 0)
+                    .sort((a, b) => b.points - a.points)
+                    .slice(0, 2)
+                    .map((game) => `${game.title} ${game.points}`)
+                    .join(' · ');
+                return { player, total, best: best || 'No points yet' };
             })
             .sort((a, b) => b.total - a.total)
             .slice(0, 3),

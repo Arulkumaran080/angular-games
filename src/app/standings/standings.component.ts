@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { GameStateService, type Score } from '../services/game-state.service';
+import { GameStateService, SCORED_GAMES } from '../services/game-state.service';
 import { scoreFor } from '../services/game-models';
 import { IconComponent } from '../shared/icon.component';
 
@@ -17,18 +17,31 @@ export class StandingsComponent {
         this.gameState
             .players()
             .map((player) => {
-                const imposter = scoreFor(this.gameState.imposterScores(), player.id);
-                const dumsharads = scoreFor(this.gameState.dumsharadsScores(), player.id);
-                const backtalk = scoreFor(this.gameState.backtalkScores(), player.id);
-                return { player, imposter, dumsharads, backtalk, total: imposter + dumsharads + backtalk };
+                const byGame = SCORED_GAMES.map((game) => ({
+                    ...game,
+                    points: scoreFor(this.gameState.scores(game.id)(), player.id),
+                }));
+                const total = byGame.reduce((sum, game) => sum + game.points, 0);
+                const top = [...byGame].sort((a, b) => b.points - a.points)[0];
+                return { player, total, topGame: top && top.points > 0 ? top.title : '–' };
             })
             .sort((a, b) => b.total - a.total),
     );
 
+    /** Points earned in each game by players who are still at the table. */
+    protected readonly gameTotals = computed(() =>
+        SCORED_GAMES.map((game) => ({
+            ...game,
+            total: this.gameState
+                .players()
+                .reduce((sum, player) => sum + scoreFor(this.gameState.scores(game.id)(), player.id), 0),
+        })),
+    );
+
     protected readonly view = signal<'stats' | 'ranking'>('stats');
     protected readonly players = this.gameState.players;
-    protected readonly gameCount = 5;
-    protected readonly grandTotal = computed(() => this.imposterTotal() + this.dumsharadsTotal() + this.backtalkTotal());
+    protected readonly gameCount = SCORED_GAMES.length + 2;
+    protected readonly grandTotal = computed(() => this.gameTotals().reduce((sum, game) => sum + game.total, 0));
 
     protected initial(name: string): string {
         return name.trim().charAt(0).toUpperCase() || '?';
@@ -38,15 +51,6 @@ export class StandingsComponent {
         const top = this.allScores()[0];
         return top && top.total > 0 ? top : undefined;
     });
-
-    protected readonly imposterTotal = computed(() => this.totalFor(this.gameState.imposterScores()));
-    protected readonly dumsharadsTotal = computed(() => this.totalFor(this.gameState.dumsharadsScores()));
-    protected readonly backtalkTotal = computed(() => this.totalFor(this.gameState.backtalkScores()));
-
-    /** Total points earned by players who are still at the table. */
-    private totalFor(scores: Score[]): number {
-        return this.gameState.players().reduce((sum, player) => sum + scoreFor(scores, player.id), 0);
-    }
 
     protected clearStorage(): void {
         const confirmed = window.confirm(

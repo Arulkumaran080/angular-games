@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+    </radialGradient>
+    <g id="spark"><path d="M0 -8 C1 -2 2 -1 8 0 C2 1 1 2 0 8 C-1 2 -2 1 -8 0 C-2 -1 -1 -2 0 -8 Z" fill="#fff"/></g>
+    <radialGradient id="bg" cx="0.5" cy="0.6" r="0.8">
+      <stop offset="0" stop-color="#7a1212"/><stop offset="0.6" stop-color="#3a0808"/><stop offset="1" stop-color="#140303"/>
+    </radialGradient>
+    <linearGradient id="titleFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6b0"/><stop offset="0.5" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff4d1a"/>
+    </linearGradient>
+    <radialGradient id="bomb" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#5a5f6e"/><stop offset="0.45" stop-color="#22252e"/><stop offset="1" stop-color="#08090c"/>
+    </radialGradient>
+    <radialGradient id="flare" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#fff2a0"/><stop offset="0.7" stop-color="#ff8a1a" stop-opacity="0.6"/><stop offset="1" stop-color="#ff4d1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)"/>
+  <circle cx="150" cy="270" r="120" fill="#ff4d1a" opacity="0.3" filter="url(#soft)"/>
+  <!-- bomb -->
+  <g filter="url(#shadow)">
+    <circle cx="146" cy="262" r="96" fill="url(#bomb)"/>
+    <rect x="166" y="146" width="40" height="30" rx="6" fill="#30343f" transform="rotate(32 186 161)"/>
+    <ellipse cx="112" cy="222" rx="26" ry="16" fill="#ffffff" opacity="0.12" transform="rotate(-30 112 222)"/>
+  </g>
+  <path d="M192 152 C204 136 196 128 216 122" stroke="#d9b27a" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="216" cy="122" r="34" fill="url(#flare)"/>
+  <g stroke="#ffe27a" stroke-width="3" stroke-linecap="round"><line x1="230.0" y1="122.0" x2="250.0" y2="122.0"/><line x1="228.9" y1="127.4" x2="236.3" y2="130.4"/><line x1="225.9" y1="131.9" x2="240.0" y2="146.0"/><line x1="221.4" y1="134.9" x2="224.4" y2="142.3"/><line x1="216.0" y1="136.0" x2="216.0" y2="156.0"/><line x1="210.6" y1="134.9" x2="207.6" y2="142.3"/><line x1="206.1" y1="131.9" x2="192.0" y2="146.0"/><line x1="203.1" y1="127.4" x2="195.7" y2="130.4"/><line x1="202.0" y1="122.0" x2="182.0" y2="122.0"/><line x1="203.1" y1="116.6" x2="195.7" y2="113.6"/><line x1="206.1" y1="112.1" x2="192.0" y2="98.0"/><line x1="210.6" y1="109.1" x2="207.6" y2="101.7"/><line x1="216.0" y1="108.0" x2="216.0" y2="88.0"/><line x1="221.4" y1="109.1" x2="224.4" y2="101.7"/><line x1="225.9" y1="112.1" x2="240.0" y2="98.0"/><line x1="228.9" y1="116.6" x2="236.3" y2="113.6"/></g>
+  <!-- letter tag on the bomb -->
+  <g transform="translate(146 270) rotate(-8)" filter="url(#shadow)">
+    <rect x="-62" y="-30" width="124" height="60" rx="10" fill="#fdf6e3"/>
+    <rect x="-56" y="-24" width="112" height="48" rx="6" fill="none" stroke="#b91c1c" stroke-width="2.5"/>
+    <text y="15" text-anchor="middle" font-family="'Arial Black','Segoe UI Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="38" fill="#b91c1c" textLength="96" lengthAdjust="spacingAndGlyphs">ING</text>
+  </g>
+  <use href="#spark" x="250" y="80" opacity="0.9"/>
+  <use href="#spark" x="186" y="96" opacity="0.7"/>
+  <use href="#spark" x="40" y="180" opacity="0.5"/>
+  <text x="150" y="36" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="#ffd9b0" opacity="0.95">SAY IT · PASS IT · FAST</text>
+
+  <g filter="url(#shadow)">
+    <text x="150" y="86" text-anchor="middle" font-family="'Arial Black','Segoe UI Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="46" textLength="264" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#1a0404" stroke-width="7" stroke-linejoin="round">SHORT FUSE</text>
+    <text x="150" y="86" text-anchor="middle" font-family="'Arial Black','Segoe UI Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="46" textLength="264" lengthAdjust="spacingAndGlyphs" fill="url(#titleFill)">SHORT FUSE</text>
+  </g>
+
+  <rect width="300" height="400" fill="url(#vignette)"/>
+</svg>

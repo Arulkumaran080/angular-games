@@ -1,0 +1,210 @@
+<section class="page page-enter">
+    <app-game-frame gameId="sketchy" name="Sketchy" tagline="One line each. One faker." [status]="status()">
+
+    @switch (phase()) {
+    @case ('setup') {
+    <div class="split-layout">
+        <div class="split">
+            <section class="panel stack">
+                <p class="panel-index">TOPICS</p>
+                <h2>What will you draw?</h2>
+                <p class="section-blurb">Everyone sees the topic. Only the real artists see the word.</p>
+                <div class="category-grid">
+                    @for (topic of topics; track topic.id) {
+                    <button class="category-chip" type="button" [class.selected]="selectedTopics().includes(topic.id)"
+                        [attr.aria-pressed]="selectedTopics().includes(topic.id)" (click)="toggleTopic(topic.id)">
+                        <span class="topic-emoji" aria-hidden="true">{{ topic.emoji }}</span>
+                        <strong>{{ topic.name }}</strong>
+                        <small>{{ topic.words.length }} words</small>
+                        <span class="check" aria-hidden="true">{{ selectedTopics().includes(topic.id) ? '✓' : '+' }}</span>
+                    </button>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <div class="split">
+            <section class="panel stack">
+                <p class="panel-index">LINES EACH</p>
+                <div class="choice-row" role="group" aria-label="Lines per player">
+                    @for (count of [1, 2, 3]; track count) {
+                    <button type="button" [class.selected]="laps() === count" [attr.aria-pressed]="laps() === count"
+                        (click)="laps.set(count)">{{ count }} {{ count === 1 ? 'line' : 'lines' }}</button>
+                    }
+                </div>
+
+                <details class="custom-box">
+                    <summary>How to play</summary>
+                    <ol class="rules">
+                        <li>Pass the phone round. Everyone secretly sees the word, except one <strong>faker</strong>,
+                            who only knows the topic.</li>
+                        <li>Take turns adding <strong>one line</strong> to the drawing without lifting your finger.
+                            Show you know the word, but don't make it too easy for the faker.</li>
+                        <li>When the drawing is done, talk it over, then point at the faker on the count of three.</li>
+                        <li><strong>Faker not caught:</strong> faker +{{ fakerPoints }}.</li>
+                        <li><strong>Faker caught:</strong> they get one guess at the word. Right: faker +{{ fakerPoints }}.
+                            Wrong: every artist +{{ artistPoints }}.</li>
+                    </ol>
+                </details>
+            </section>
+
+            <button class="primary-button" type="button" [disabled]="!canStart()" (click)="startRound()">
+                <app-icon name="play" /> Start Sketchy
+            </button>
+            @if (players().length < 3) {
+            <p class="tiny-note">Sketchy needs at least 3 players.</p>
+            } @else if (!selectedTopics().length) {
+            <p class="tiny-note">Pick at least one topic.</p>
+            }
+        </div>
+    </div>
+    }
+
+    @case ('reveal') {
+    <div class="stack reveal-stage">
+        <div class="turn-row glass">
+            <span class="avatar avatar-accent" aria-hidden="true">{{ revealIndex() + 1 }}</span>
+            <span class="list-row-text">
+                <small>Pass the phone to · {{ revealIndex() + 1 }} of {{ order().length }}</small>
+                <strong #stageHeading tabindex="-1">{{ revealPlayer()?.name }}</strong>
+            </span>
+        </div>
+
+        <button type="button" class="reveal-card glass" [class.open]="revealOpen()" (click)="revealOpen.set(true)">
+            @if (!revealOpen()) {
+            <span class="reveal-symbol" aria-hidden="true">👀</span>
+            <strong>Tap to reveal</strong>
+            <small>Make sure nobody else can see</small>
+            } @else if (revealPlayer()?.id === fakerId()) {
+            <span class="reveal-symbol" aria-hidden="true">🎭</span>
+            <strong>You're the faker</strong>
+            <small>The topic is <b>{{ topicName() }}</b>. Draw like you know.</small>
+            } @else {
+            <small class="reveal-kicker">{{ topicName() }}</small>
+            <span class="secret-word">{{ secretWord() }}</span>
+            <small>Don't make it too obvious.</small>
+            }
+        </button>
+
+        <button class="primary-button" type="button" [disabled]="!revealOpen()" (click)="nextReveal()">
+            {{ revealIndex() + 1 === order().length ? 'Start drawing' : 'Hide & pass to next player' }}
+        </button>
+    </div>
+    }
+
+    @case ('draw') {
+    <div class="stack two-col">
+        <div class="stack">
+            <div class="turn-row glass">
+                <span class="avatar ink-dot" [style.background]="inkFor(drawer()!.id)" aria-hidden="true"></span>
+                <span class="list-row-text">
+                    <small>Topic: {{ topicName() }} · line {{ turnIndex() + 1 }} of {{ totalTurns() }}</small>
+                    <strong #stageHeading tabindex="-1">{{ drawer()?.name }}, draw one line</strong>
+                </span>
+            </div>
+            <app-sketch-pad [strokes]="shownStrokes()" [color]="inkFor(drawer()!.id)" [enabled]="!pending()"
+                [label]="'Drawing so far, ' + shownStrokes().length + ' lines'" (drawn)="onDrawn($event)" />
+        </div>
+
+        <div class="stack">
+            @if (pending()) {
+            <button class="primary-button" type="button" (click)="confirmStroke()">
+                {{ isLastTurn() ? 'Done, time to vote' : 'Done, pass to ' + nextDrawer()?.name }}
+            </button>
+            <button class="text-button" type="button" (click)="undoStroke()">Undo my line</button>
+            } @else {
+            <p class="tiny-note draw-hint" role="status">Press and drag on the paper. Lifting your finger ends your line.</p>
+            <button class="text-button" type="button" (click)="confirmStroke(true)">Skip my line</button>
+            }
+            <ul class="ink-legend" aria-label="Who draws in which colour">
+                @for (player of order(); track player.id) {
+                <li [class.current]="player.id === drawer()?.id">
+                    <span class="ink-dot" [style.background]="inkFor(player.id)" aria-hidden="true"></span>{{ player.name }}
+                </li>
+                }
+            </ul>
+        </div>
+    </div>
+    }
+
+    @case ('vote') {
+    <div class="stack two-col">
+        <app-sketch-pad [strokes]="strokes()" [enabled]="false" [label]="'The finished drawing, ' + strokes().length + ' lines'" />
+        <section class="panel stack">
+            <p class="panel-index">WHO'S THE FAKER?</p>
+            <h2 #stageHeading tabindex="-1">Talk it over, then point</h2>
+            <p class="section-blurb">On the count of three, everyone points at a suspect. Tap the player with the most fingers on them.</p>
+            <div class="vote-list" role="group" aria-label="The group's pick">
+                @for (player of order(); track player.id) {
+                <button type="button" [class.selected]="accusedId() === player.id" [attr.aria-pressed]="accusedId() === player.id"
+                    (click)="accusedId.set(player.id)">
+                    <span class="vote-name"><span class="ink-dot" [style.background]="inkFor(player.id)" aria-hidden="true"></span>{{ player.name }}</span>
+                    <span aria-hidden="true">{{ accusedId() === player.id ? '●' : '○' }}</span>
+                </button>
+                }
+            </div>
+            <button class="primary-button" type="button" [disabled]="!accusedId()" (click)="lockVote()">Reveal the faker</button>
+        </section>
+    </div>
+    }
+
+    @case ('guess') {
+    <div class="stack two-col">
+        <div class="phase-hero">
+            <span class="reveal-symbol" aria-hidden="true">🎯</span>
+            <h2 #stageHeading tabindex="-1">Caught! {{ faker()?.name }} was the faker</h2>
+            <p>One last chance, {{ faker()?.name }}: say the word out loud. The topic was {{ topicName() }}.</p>
+        </div>
+        <section class="panel stack">
+            <div class="result-word">
+                <small>THE WORD WAS</small>
+                <strong>{{ secretWord() }}</strong>
+            </div>
+            <p class="section-blurb">Reveal this after the faker has guessed. Did they get it?</p>
+            <div class="choice-row">
+                <button type="button" (click)="judgeGuess(true)">Faker got it</button>
+                <button type="button" (click)="judgeGuess(false)">Faker missed</button>
+            </div>
+        </section>
+    </div>
+    }
+
+    @case ('result') {
+    <div class="stack two-col">
+        <div class="stack">
+            <div class="result-word">
+                <small>
+                    @switch (outcome()) {
+                    @case ('escaped') { The group picked {{ accused()?.name }}. The faker got away! }
+                    @case ('guessed') { Caught, but the faker guessed the word! }
+                    @default { Caught! The artists win. }
+                    }
+                </small>
+                <strong #stageHeading tabindex="-1">{{ faker()?.name }} was the faker</strong>
+            </div>
+            <p class="success-message" role="status">
+                @if (outcome() === 'caught') {
+                Every artist +{{ artistPoints }}. The word was {{ secretWord() }}.
+                } @else {
+                {{ faker()?.name }} +{{ fakerPoints }}. The word was {{ secretWord() }}.
+                }
+            </p>
+            <button class="primary-button" type="button" (click)="startRound()">
+                <app-icon name="play" /> Next round
+            </button>
+        </div>
+        <div class="stack">
+            <app-sketch-pad [strokes]="strokes()" [enabled]="false" [label]="'The drawing of ' + secretWord()" />
+            <app-scoreboard gameId="sketchy" title="Sketchy" />
+        </div>
+    </div>
+    }
+    }
+
+    @if (phase() !== 'setup') {
+    <div class="footer-links">
+        <button class="text-button" type="button" (click)="backToSetup()">Back to setup</button>
+    </div>
+    }
+    </app-game-frame>
+</section>

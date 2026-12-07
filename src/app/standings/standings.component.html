@@ -48,15 +48,11 @@
                 <div class="stat-card">
                     <p class="stat-head"><span>Games</span><strong>{{ gameCount }}</strong></p>
                 </div>
+                @for (game of gameTotals(); track game.id) {
                 <div class="stat-card">
-                    <p class="stat-head"><span>Imposter</span><strong>{{ imposterTotal() }}</strong></p>
+                    <p class="stat-head"><span>{{ game.title }}</span><strong>{{ game.total }}</strong></p>
                 </div>
-                <div class="stat-card">
-                    <p class="stat-head"><span>Dumsharads</span><strong>{{ dumsharadsTotal() }}</strong></p>
-                </div>
-                <div class="stat-card">
-                    <p class="stat-head"><span>Backtalk</span><strong>{{ backtalkTotal() }}</strong></p>
-                </div>
+                }
                 <div class="stat-card stat-accent">
                     <p class="stat-head"><span>Total points</span><strong>{{ grandTotal() }}</strong></p>
                 </div>
@@ -67,9 +63,7 @@
                     <thead>
                         <tr>
                             <th scope="col" class="player-col">Player</th>
-                            <th scope="col"><abbr title="Imposter">Imp</abbr></th>
-                            <th scope="col"><abbr title="Dumsharads">Dum</abbr></th>
-                            <th scope="col"><abbr title="Backtalk">Back</abbr></th>
+                            <th scope="col">Best game</th>
                             <th scope="col">Total</th>
                         </tr>
                     </thead>
@@ -84,9 +78,7 @@
                                     <span class="player-name">{{ entry.player.name }}</span>
                                 </span>
                             </th>
-                            <td>{{ entry.imposter }}</td>
-                            <td>{{ entry.dumsharads }}</td>
-                            <td>{{ entry.backtalk }}</td>
+                            <td class="best-col">{{ entry.topGame }}</td>
                             <td><span class="total-chip">{{ entry.total }}</span></td>
                         </tr>
                         }
@@ -94,9 +86,7 @@
                     <tfoot>
                         <tr>
                             <th scope="row" class="player-col">All players</th>
-                            <td>{{ imposterTotal() }}</td>
-                            <td>{{ dumsharadsTotal() }}</td>
-                            <td>{{ backtalkTotal() }}</td>
+                            <td></td>
                             <td>{{ grandTotal() }}</td>
                         </tr>
                     </tfoot>

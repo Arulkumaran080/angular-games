@@ -1,0 +1,141 @@
+<section class="page page-enter">
+    <app-game-frame gameId="liars-clock" name="Liar's Clock" tagline="True story or tall tale?" [status]="status()">
+
+    @switch (phase()) {
+    @case ('setup') {
+    <div class="split-layout">
+        <div class="split">
+            <section class="panel stack">
+                <p class="panel-index">THE CLOCK</p>
+                <h2>Time for each story</h2>
+                <p class="section-blurb">The story and everyone's questions have to fit inside the clock.</p>
+                <div class="choice-row" role="group" aria-label="Seconds per story">
+                    @for (seconds of durations; track seconds) {
+                    <button type="button" [class.selected]="duration() === seconds" [attr.aria-pressed]="duration() === seconds"
+                        (click)="duration.set(seconds)">{{ seconds / 60 }} min</button>
+                    }
+                </div>
+            </section>
+        </div>
+        <div class="split">
+            <section class="panel stack">
+                <details class="custom-box" open>
+                    <summary>How to play</summary>
+                    <ol class="rules">
+                        <li>The teller secretly gets a story starter and an order: <strong>tell the truth</strong>
+                            or <strong>make it up</strong>.</li>
+                        <li>Start the clock. Tell the story, then everyone fires yes/no questions until time runs out.</li>
+                        <li>Each listener calls it: truth or lie?</li>
+                        <li>Right call: +{{ spotterPoints }}. The teller gets +{{ foolPoints }} for every listener they fool.</li>
+                    </ol>
+                </details>
+            </section>
+            <button class="primary-button" type="button" [disabled]="!canStart()" (click)="startGame()">
+                <app-icon name="play" /> Start Liar's Clock
+            </button>
+        </div>
+    </div>
+    }
+
+    @case ('secret') {
+    <div class="stack reveal-stage">
+        <div class="turn-row glass">
+            <span class="avatar avatar-accent" aria-hidden="true">🕰️</span>
+            <span class="list-row-text">
+                <small>Pass the phone to the teller</small>
+                <strong #stageHeading tabindex="-1">{{ teller()?.name }}</strong>
+            </span>
+        </div>
+
+        <button type="button" class="reveal-card glass" [class.open]="revealOpen()" (click)="revealOpen.set(true)">
+            @if (!revealOpen()) {
+            <span class="reveal-symbol" aria-hidden="true">🤫</span>
+            <strong>Tap to see your orders</strong>
+            <small>Only {{ teller()?.name }} should look</small>
+            } @else {
+            <small class="reveal-kicker">{{ truth() === 'truth' ? 'Tell the truth' : 'Make it up' }}</small>
+            <span class="verdict" [attr.data-verdict]="truth()">{{ truth() === 'truth' ? 'TRUTH' : 'LIE' }}</span>
+            <span class="prompt-text">“{{ prompt() }}”</span>
+            <small>{{ truth() === 'truth' ? 'A real story from your life.' : 'Invent it, and sell it.' }}</small>
+            }
+        </button>
+
+        @if (revealOpen()) {
+        <button class="text-button" type="button" (click)="newPrompt()">
+            {{ truth() === 'truth' ? 'No true story for this? New starter' : 'Different starter' }}
+        </button>
+        }
+        <button class="primary-button" type="button" [disabled]="!revealOpen()" (click)="startClock()">
+            Hide it &amp; start the clock
+        </button>
+    </div>
+    }
+
+    @case ('clock') {
+    <div class="stack two-col">
+        <div class="clock-face">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="clock-track" cx="60" cy="60" r="54" />
+                <circle class="clock-arc" [class.low]="remaining() <= 10" cx="60" cy="60" r="54"
+                    [attr.stroke-dasharray]="ring" [attr.stroke-dashoffset]="ringOffset()" />
+            </svg>
+            <span class="big-timer" [class.low]="remaining() <= 10" role="timer" aria-label="Time left">{{ clockText() }}</span>
+        </div>
+        <section class="panel stack">
+            <p class="panel-index">STORYTELLER · {{ teller()?.name }}</p>
+            <h2 #stageHeading tabindex="-1" class="prompt-heading">“{{ prompt() }}”</h2>
+            <p class="section-blurb">Tell the story, then take yes/no questions until the clock runs out.</p>
+            <button class="primary-button" type="button" (click)="toVote()">Stop the clock &amp; vote</button>
+        </section>
+    </div>
+    }
+
+    @case ('vote') {
+    <div class="stack two-col">
+        <section class="panel stack">
+            <p class="panel-index">THE VERDICT</p>
+            <h2 #stageHeading tabindex="-1">Truth or lie?</h2>
+            <p class="section-blurb">On three, thumbs up for truth, down for lie. Mark everyone's call.</p>
+            <ul class="verdict-list">
+                @for (voter of voters(); track voter.id) {
+                <li>
+                    <span class="voter-name" [id]="'voter-' + voter.id">{{ voter.name }}</span>
+                    <div class="choice-row" role="group" [attr.aria-labelledby]="'voter-' + voter.id">
+                        <button type="button" [class.selected]="voteFor(voter.id) === 'truth'" [attr.aria-pressed]="voteFor(voter.id) === 'truth'"
+                            (click)="vote(voter.id, 'truth')"><span aria-hidden="true">👍</span> Truth</button>
+                        <button type="button" [class.selected]="voteFor(voter.id) === 'lie'" [attr.aria-pressed]="voteFor(voter.id) === 'lie'"
+                            (click)="vote(voter.id, 'lie')"><span aria-hidden="true">👎</span> Lie</button>
+                    </div>
+                </li>
+                }
+            </ul>
+            <button class="primary-button" type="button" [disabled]="!allVoted()" (click)="reveal()">Reveal</button>
+        </section>
+        <app-scoreboard gameId="liars-clock" title="Liar's Clock" />
+    </div>
+    }
+
+    @case ('reveal') {
+    <div class="stack two-col">
+        <div class="stack">
+            <div class="result-word">
+                <small>{{ teller()?.name }}'s story was</small>
+                <strong #stageHeading tabindex="-1">{{ truth() === 'truth' ? 'The truth!' : 'A lie!' }}</strong>
+            </div>
+            <p class="success-message" role="status">{{ resultMessage() }}</p>
+            <button class="primary-button" type="button" (click)="nextTurn()">
+                <app-icon name="play" /> Next teller
+            </button>
+        </div>
+        <app-scoreboard gameId="liars-clock" title="Liar's Clock" />
+    </div>
+    }
+    }
+
+    @if (phase() !== 'setup') {
+    <div class="footer-links">
+        <button class="text-button" type="button" (click)="backToSetup()">Back to setup</button>
+    </div>
+    }
+    </app-game-frame>
+</section>

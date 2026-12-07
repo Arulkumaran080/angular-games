@@ -1,0 +1,153 @@
+<section class="page page-enter">
+    <app-game-frame gameId="tilt-tales" name="Tilt Tales" tagline="Phone on your forehead." [status]="status()">
+
+    @switch (phase()) {
+    @case ('setup') {
+    <div class="split-layout">
+        <div class="split">
+            <section class="panel stack">
+                <p class="panel-index">WORD PACKS</p>
+                <h2>Pick what to guess</h2>
+                <div class="category-grid">
+                    @for (pack of packs; track pack.id) {
+                    <button class="category-chip" type="button" [class.selected]="selectedPacks().includes(pack.id)"
+                        [attr.aria-pressed]="selectedPacks().includes(pack.id)" (click)="togglePack(pack.id)">
+                        <span class="pack-emoji" aria-hidden="true">{{ pack.emoji }}</span>
+                        <strong>{{ pack.name }}</strong>
+                        <small>{{ pack.words.length }} words</small>
+                        <span class="check" aria-hidden="true">{{ selectedPacks().includes(pack.id) ? '✓' : '+' }}</span>
+                    </button>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <div class="split">
+            <section class="panel stack">
+                <p class="panel-index">TURN LENGTH</p>
+                <div class="choice-row" role="group" aria-label="Seconds per turn">
+                    @for (seconds of durations; track seconds) {
+                    <button type="button" [class.selected]="duration() === seconds" [attr.aria-pressed]="duration() === seconds"
+                        (click)="duration.set(seconds)">{{ seconds }}s</button>
+                    }
+                </div>
+
+                <label class="switch-row">
+                    <span>
+                        <strong>Tilt to answer</strong>
+                        <small>Nod down for got it, tip back to pass. Off: tap the screen.</small>
+                    </span>
+                    <input type="checkbox" [checked]="useTilt()" (change)="useTilt.set($any($event.target).checked)" />
+                    <span class="switch" aria-hidden="true"></span>
+                </label>
+
+                <details class="custom-box">
+                    <summary>How to play</summary>
+                    <ol class="rules">
+                        <li>The guesser holds the phone to their forehead, screen facing the room.</li>
+                        <li>Everyone else describes, acts or sings the word, but can't say it.</li>
+                        <li><strong>Got it:</strong> nod the phone down (or tap the right side).</li>
+                        <li><strong>Pass:</strong> tip the phone back (or tap the left side).</li>
+                        <li>The guesser earns 1 point for every word they get. Then pass the phone on.</li>
+                    </ol>
+                </details>
+            </section>
+
+            <button class="primary-button" type="button" [disabled]="!canStart()" (click)="startGame()">
+                <app-icon name="play" /> Start Tilt Tales
+            </button>
+            @if (!selectedPacks().length) {
+            <p class="tiny-note">Pick at least one word pack.</p>
+            }
+        </div>
+    </div>
+    }
+
+    @case ('ready') {
+    <div class="stack two-col">
+        <div class="stack">
+            <div class="phase-hero">
+                <span class="phase-number" aria-hidden="true"><app-icon name="play" /></span>
+                <p class="eyebrow">Turn {{ turn() + 1 }}</p>
+                <h2 #stageHeading tabindex="-1">{{ holder()?.name }}, you're guessing</h2>
+                <p>
+                    Tap start, then lift the phone to your forehead with the screen facing out.
+                    You have {{ duration() }} seconds.
+                </p>
+            </div>
+            @if (tiltNote()) {
+            <p class="tiny-note" role="status">{{ tiltNote() }}</p>
+            }
+            <button class="primary-button" type="button" (click)="beginTurn()">
+                <app-icon name="play" /> Start {{ holder()?.name }}'s turn
+            </button>
+        </div>
+        <app-scoreboard gameId="tilt-tales" title="Tilt Tales" />
+    </div>
+    }
+
+    @case ('summary') {
+    <div class="stack two-col">
+        <section class="panel stack">
+            <p class="panel-index">TIME'S UP</p>
+            <h2 #stageHeading tabindex="-1">{{ holder()?.name }} got {{ correctCount() }}</h2>
+            <p class="section-blurb">Tap a word to fix it if a tilt was misread.</p>
+            <ul class="card-list">
+                @for (card of cards(); track $index) {
+                <li>
+                    <button type="button" [class.got]="card.result === 'correct'" (click)="toggleCard($index)"
+                        [attr.aria-label]="card.word + ', ' + (card.result === 'correct' ? 'got it' : 'passed') + '. Tap to change.'">
+                        <span>{{ card.word }}</span>
+                        <span aria-hidden="true">{{ card.result === 'correct' ? '✓' : '–' }}</span>
+                    </button>
+                </li>
+                } @empty {
+                <li class="tiny-note">No words this turn.</li>
+                }
+            </ul>
+            <button class="primary-button" type="button" (click)="saveTurn()">
+                Save {{ correctCount() }} {{ correctCount() === 1 ? 'point' : 'points' }} &amp; next player
+            </button>
+        </section>
+        <app-scoreboard gameId="tilt-tales" title="Tilt Tales" />
+    </div>
+    }
+    }
+
+    @if (phase() !== 'setup') {
+    <div class="footer-links">
+        <button class="text-button" type="button" (click)="backToSetup()">Back to setup</button>
+    </div>
+    }
+    </app-game-frame>
+</section>
+
+@if (phase() === 'countdown' || phase() === 'play') {
+<div class="stage-overlay" role="dialog" aria-modal="true" aria-labelledby="tilt-word" [attr.data-flash]="flash()">
+    <div class="overlay-top">
+        <span class="overlay-score" aria-label="Correct so far">✓ {{ correctCount() }}</span>
+        @if (phase() === 'play') {
+        <span class="overlay-time" [class.low]="remaining() <= 10" role="timer" aria-label="Seconds left">{{ remaining() }}</span>
+        }
+        <button class="overlay-stop" type="button" (click)="endTurnEarly()">End</button>
+    </div>
+
+    @if (phase() === 'countdown') {
+    <p class="overlay-word" id="tilt-word" #stageHeading tabindex="-1" aria-live="assertive">
+        <small>Phone to forehead</small>{{ countdown() }}
+    </p>
+    } @else {
+    <p class="overlay-word" id="tilt-word" #stageHeading tabindex="-1" aria-live="polite">
+        @switch (flash()) {
+        @case ('correct') { Got it! }
+        @case ('pass') { Pass }
+        @default { {{ word() }} }
+        }
+    </p>
+    <div class="tap-zones">
+        <button type="button" class="tap-pass" (click)="answer('pass')">Pass</button>
+        <button type="button" class="tap-correct" (click)="answer('correct')">Got it</button>
+    </div>
+    }
+</div>
+}

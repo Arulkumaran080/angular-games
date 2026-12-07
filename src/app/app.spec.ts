@@ -26,7 +26,7 @@ describe('App', () => {
     const text = (harness.routeNativeElement as HTMLElement).textContent;
     expect(text).toContain('GameNight');
     expect(text).toContain('Arcade');
-    for (const game of ['Imposter', 'Dumsharads', 'Backtalk', 'Rummy', 'Five Cards']) {
+    for (const game of ['Imposter', 'Dumsharads', 'Backtalk', 'Tilt Tales', 'Sketchy', 'Short Fuse', "Liar's Clock", 'Rummy', 'Five Cards']) {
       expect(text).toContain(game);
     }
   });
@@ -38,6 +38,30 @@ describe('App', () => {
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement!.textContent).toContain("Who's playing?");
     expect(harness.routeNativeElement!.textContent).toContain('Start Imposter');
+  });
+
+  for (const [path, heading] of [
+    ['/tilt-tales', 'Start Tilt Tales'],
+    ['/sketchy', 'Start Sketchy'],
+    ['/short-fuse', 'Start Short Fuse'],
+    ['/liars-clock', "Start Liar's Clock"],
+  ]) {
+    it(`opens the ${path} setup screen`, async () => {
+      const harness = await RouterTestingHarness.create(path);
+      expect(harness.routeNativeElement!.textContent).toContain(heading);
+    });
+  }
+
+  it('adds points per game and keeps other players', () => {
+    const state = TestBed.inject(GameStateService);
+    state.addPoints('short-fuse', { 1: 1, 2: 1 });
+    state.addPoints('short-fuse', { 2: 3 });
+    expect(state.scores('short-fuse')()).toEqual([
+      { playerId: 1, points: 1 },
+      { playerId: 2, points: 4 },
+    ]);
+    expect(JSON.parse(localStorage.getItem('short-fuse-scores')!)).toEqual(state.scores('short-fuse')());
+    expect(state.scores('sketchy')()).toEqual([]);
   });
 
   it('survives malformed saved data', () => {

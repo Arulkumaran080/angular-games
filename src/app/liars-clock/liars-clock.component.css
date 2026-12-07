@@ -1,0 +1,101 @@
+.rules {
+    margin: 10px 0 0;
+    padding-left: 22px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.rules strong {
+    color: var(--text);
+}
+
+.verdict {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 13vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
+}
+
+.verdict[data-verdict='truth'] {
+    color: var(--success);
+}
+
+.verdict[data-verdict='lie'] {
+    color: var(--danger);
+}
+
+.prompt-text {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.prompt-heading {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.25;
+}
+
+/* ---------- Clock ---------- */
+
+.clock-face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(260px, 70vw);
+    aspect-ratio: 1;
+    margin-inline: auto;
+}
+
+.clock-face svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.clock-track,
+.clock-arc {
+    fill: none;
+    stroke-width: 7;
+}
+
+.clock-track {
+    stroke: var(--line);
+}
+
+.clock-arc {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.25s linear;
+}
+
+.clock-arc.low {
+    stroke: var(--danger);
+}
+
+/* ---------- Votes ---------- */
+
+.verdict-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.verdict-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.voter-name {
+    font-weight: 700;
+}

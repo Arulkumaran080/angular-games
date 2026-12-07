@@ -1,0 +1,150 @@
+/* Building blocks shared by the newer party games (Tilt Tales, Sketchy, Short Fuse, Liar's Clock). */
+
+:host {
+    display: block;
+}
+
+[tabindex='-1']:focus {
+    outline: none;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.panel.stack {
+    gap: 12px;
+    text-align: left;
+}
+
+.panel.stack h2,
+.panel.stack .panel-index,
+.panel.stack .field-label,
+.panel.stack .section-blurb {
+    margin: 0;
+}
+
+.turn-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 999px;
+    text-align: left;
+}
+
+.turn-row strong {
+    font-size: 1.15rem;
+}
+
+/* Pass-the-phone secret card. */
+.reveal-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: clamp(200px, 38dvh, 340px);
+    padding: 24px;
+    border-radius: var(--radius-xl);
+    color: var(--text);
+    transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.6, 1), border-color 0.2s ease;
+}
+
+.reveal-card:active {
+    transform: scale(0.98);
+}
+
+.reveal-card.open {
+    border-color: var(--accent);
+    box-shadow: var(--glass-shadow), 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.reveal-card strong {
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.reveal-card small {
+    color: var(--muted);
+}
+
+.reveal-symbol {
+    font-size: 3.2rem;
+    line-height: 1;
+}
+
+.reveal-kicker {
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.secret-word {
+    color: var(--accent-text);
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 11vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+/* Choice chips: two or three short options side by side. */
+.choice-row {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 8px;
+}
+
+.choice-row button {
+    min-height: 48px;
+    padding: 8px 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 700;
+}
+
+.choice-row button.selected {
+    border-color: rgb(255 255 255 / 0.22);
+    background: var(--accent-gradient);
+    color: var(--on-accent);
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+}
+
+.footer-links .text-button {
+    width: auto;
+    padding-inline: 24px;
+}
+
+.big-timer {
+    font-family: var(--font-display);
+    font-size: 3.4rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-text);
+}
+
+.big-timer.low {
+    color: var(--danger);
+}
+
+/* Wide or landscape screens: play on the left, scores on the right. */
+@media (min-width: 700px) {
+    .two-col {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 16px;
+    }
+}

@@ -3,17 +3,31 @@ import { Router } from '@angular/router';
 import { GameStateService } from '../services/game-state.service';
 import { IconComponent } from '../shared/icon.component';
 
-type GameId = 'imposter' | 'dumsharads' | 'backtalk' | 'rummy' | 'five-cards';
+type GameId = 'imposter' | 'dumsharads' | 'backtalk' | 'tilt-tales' | 'sketchy' | 'short-fuse' | 'liars-clock' | 'rummy' | 'five-cards';
 
 const gameTitles: Record<GameId, string> = {
     imposter: 'Imposter',
     dumsharads: 'Dumsharads',
     backtalk: 'Backtalk',
+    'tilt-tales': 'Tilt Tales',
+    sketchy: 'Sketchy',
+    'short-fuse': 'Short Fuse',
+    'liars-clock': "Liar's Clock",
     rummy: 'Rummy',
     'five-cards': 'Five Cards',
 };
-/** The card games and Backtalk can be played heads-up; the other party games need at least three. */
-const minPlayersFor: Record<GameId, number> = { imposter: 3, dumsharads: 3, backtalk: 2, rummy: 2, 'five-cards': 2 };
+/** Most games work with two; Imposter, Dumsharads and Sketchy need a third player. */
+const minPlayersFor: Record<GameId, number> = {
+    imposter: 3,
+    dumsharads: 3,
+    backtalk: 2,
+    'tilt-tales': 2,
+    sketchy: 3,
+    'short-fuse': 2,
+    'liars-clock': 2,
+    rummy: 2,
+    'five-cards': 2,
+};
 const MAX_PLAYERS = 12;
 
 @Component({

@@ -1,7 +1,20 @@
-import { Service, signal } from '@angular/core';
+import { Service, type WritableSignal, signal } from '@angular/core';
 import { type Player, type Score, readJson } from './game-models';
 
 export type { Player, Score } from './game-models';
+
+/** Party games that keep points; their scores add up on the Scores page. */
+export const SCORED_GAMES = [
+    { id: 'imposter', title: 'Imposter', short: 'Imp' },
+    { id: 'dumsharads', title: 'Dumsharads', short: 'Dum' },
+    { id: 'backtalk', title: 'Backtalk', short: 'Back' },
+    { id: 'tilt-tales', title: 'Tilt Tales', short: 'Tilt' },
+    { id: 'sketchy', title: 'Sketchy', short: 'Sket' },
+    { id: 'short-fuse', title: 'Short Fuse', short: 'Fuse' },
+    { id: 'liars-clock', title: "Liar's Clock", short: 'Liar' },
+] as const;
+
+export type ScoredGameId = (typeof SCORED_GAMES)[number]['id'];
 
 const defaultPlayers: Player[] = [
     { id: 1, name: 'Player 1' },
@@ -14,26 +27,50 @@ function readArray<T>(key: string, fallback: T[]): T[] {
     return Array.isArray(value) ? (value as T[]) : fallback;
 }
 
+const storageKey = (gameId: ScoredGameId) => `${gameId}-scores`;
+
 @Service()
 export class GameStateService {
     readonly players = signal<Player[]>(readArray('players', defaultPlayers));
-    readonly imposterScores = signal<Score[]>(readArray('imposter-scores', []));
-    readonly dumsharadsScores = signal<Score[]>(readArray('dumsharads-scores', []));
-    readonly backtalkScores = signal<Score[]>(readArray('backtalk-scores', []));
+
+    private readonly scoreSignals = Object.fromEntries(
+        SCORED_GAMES.map(({ id }) => [id, signal<Score[]>(readArray(storageKey(id), []))]),
+    ) as Record<ScoredGameId, WritableSignal<Score[]>>;
+
+    readonly imposterScores = this.scoreSignals.imposter.asReadonly();
+    readonly dumsharadsScores = this.scoreSignals.dumsharads.asReadonly();
+    readonly backtalkScores = this.scoreSignals.backtalk.asReadonly();
+
+    scores(gameId: ScoredGameId) {
+        return this.scoreSignals[gameId].asReadonly();
+    }
+
+    updateScores(gameId: ScoredGameId, scores: Score[]): void {
+        this.scoreSignals[gameId].set(scores);
+        localStorage.setItem(storageKey(gameId), JSON.stringify(scores));
+    }
+
+    /** Adds points to players; anyone not listed keeps their score. */
+    addPoints(gameId: ScoredGameId, points: Record<number, number>): void {
+        const current = this.scoreSignals[gameId]();
+        const ids = new Set([...current.map((s) => s.playerId), ...Object.keys(points).map(Number)]);
+        const next = [...ids].map((playerId) => ({
+            playerId,
+            points: (current.find((s) => s.playerId === playerId)?.points ?? 0) + (points[playerId] ?? 0),
+        }));
+        this.updateScores(gameId, next);
+    }
 
     updateImposterScores(scores: Score[]): void {
-        this.imposterScores.set(scores);
-        localStorage.setItem('imposter-scores', JSON.stringify(scores));
+        this.updateScores('imposter', scores);
     }
 
     updateDumsharadsScores(scores: Score[]): void {
-        this.dumsharadsScores.set(scores);
-        localStorage.setItem('dumsharads-scores', JSON.stringify(scores));
+        this.updateScores('dumsharads', scores);
     }
 
     updateBacktalkScores(scores: Score[]): void {
-        this.backtalkScores.set(scores);
-        localStorage.setItem('backtalk-scores', JSON.stringify(scores));
+        this.updateScores('backtalk', scores);
     }
 
     updatePlayers(players: Player[]): void {
@@ -45,9 +82,7 @@ export class GameStateService {
     nextPlayerId(): number {
         const allIds = [
             ...this.players().map((p) => p.id),
-            ...this.imposterScores().map((s) => s.playerId),
-            ...this.dumsharadsScores().map((s) => s.playerId),
-            ...this.backtalkScores().map((s) => s.playerId),
+            ...SCORED_GAMES.flatMap(({ id }) => this.scoreSignals[id]().map((s) => s.playerId)),
         ];
         return Math.max(0, ...allIds) + 1;
     }
