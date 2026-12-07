@@ -21,17 +21,20 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('renders both party games on home', async () => {
+  it('renders every game on home', async () => {
     const harness = await RouterTestingHarness.create('/home');
     const text = (harness.routeNativeElement as HTMLElement).textContent;
-    expect(text).toContain('Ready for game night?');
-    expect(text).toContain('Imposter');
-    expect(text).toContain('Dumsharads');
+    expect(text).toContain('GameNight');
+    expect(text).toContain('Arcade');
+    for (const game of ['Imposter', 'Dumsharads', 'Backtalk', 'Rummy', 'Five Cards']) {
+      expect(text).toContain(game);
+    }
   });
 
-  it('opens player setup from a game tile', async () => {
+  it('opens player setup from a game poster', async () => {
     const harness = await RouterTestingHarness.create('/home');
-    (harness.routeNativeElement!.querySelector('.game-tile') as HTMLButtonElement).click();
+    const posters = Array.from(harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('.poster'));
+    posters.find((poster) => poster.textContent?.includes('Imposter'))!.click();
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement!.textContent).toContain("Who's playing?");
     expect(harness.routeNativeElement!.textContent).toContain('Start Imposter');
